@@ -193,12 +193,125 @@
     9830: "diams",
   };
 
+  const VARIATION_SELECTORS = {
+    0xfe0e: true,
+    0xfe0f: true,
+  };
+
   function firstCodePoint(text) {
     if (!text) {
       return null;
     }
     const chars = Array.from(text);
     return chars.length ? chars[0] : null;
+  }
+
+  function codePointsOf(text) {
+    return Array.from(text || "").map((part) => part.codePointAt(0));
+  }
+
+  function isRegionalIndicator(cp) {
+    return cp >= 0x1f1e6 && cp <= 0x1f1ff;
+  }
+
+  function isGraphemeExtend(cp) {
+    if (VARIATION_SELECTORS[cp] || cp === 0x200d) {
+      return true;
+    }
+    if (cp >= 0x1f3fb && cp <= 0x1f3ff) {
+      return true;
+    }
+    if (cp >= 0x300 && cp <= 0x36f) {
+      return true;
+    }
+    if (cp >= 0x1ab0 && cp <= 0x1aff) {
+      return true;
+    }
+    if (cp >= 0x1dc0 && cp <= 0x1dff) {
+      return true;
+    }
+    if (cp >= 0x20d0 && cp <= 0x20ff) {
+      return true;
+    }
+    if (cp >= 0xfe20 && cp <= 0xfe2f) {
+      return true;
+    }
+    if (cp >= 0xe0100 && cp <= 0xe01ef) {
+      return true;
+    }
+    return false;
+  }
+
+  function fallbackSegmentGraphemes(text) {
+    const chars = Array.from(text);
+    const clusters = [];
+    let index = 0;
+    while (index < chars.length) {
+      let cluster = chars[index];
+      const first = chars[index].codePointAt(0);
+      index += 1;
+      if (isRegionalIndicator(first) && index < chars.length && isRegionalIndicator(chars[index].codePointAt(0))) {
+        cluster += chars[index];
+        index += 1;
+      }
+      while (index < chars.length) {
+        const cp = chars[index].codePointAt(0);
+        if (cp === 0x200d) {
+          cluster += chars[index];
+          index += 1;
+          if (index < chars.length) {
+            cluster += chars[index];
+            index += 1;
+          }
+          continue;
+        }
+        if (isGraphemeExtend(cp)) {
+          cluster += chars[index];
+          index += 1;
+          continue;
+        }
+        break;
+      }
+      clusters.push(cluster);
+    }
+    return clusters;
+  }
+
+  function segmentGraphemes(text) {
+    if (!text) {
+      return [];
+    }
+    if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+      return Array.from(new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(text), (part) => part.segment);
+    }
+    return fallbackSegmentGraphemes(text);
+  }
+
+  function stripPresentation(text) {
+    return Array.from(text || "")
+      .filter((part) => !VARIATION_SELECTORS[part.codePointAt(0)])
+      .join("");
+  }
+
+  function pickInspectTarget(raw) {
+    if (!raw) {
+      return null;
+    }
+    const clusters = segmentGraphemes(raw);
+    if (clusters.length === 1) {
+      return clusters[0];
+    }
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      return clusters[0] || null;
+    }
+    const trimmedClusters = segmentGraphemes(trimmed);
+    if (trimmedClusters.length === 1) {
+      return trimmedClusters[0];
+    }
+    return (
+      trimmedClusters.find((cluster) => codePointsOf(cluster).some((cp) => cp > 127)) || null
+    );
   }
 
   function toCodePointLabel(cp) {
@@ -235,6 +348,10 @@
     return named ? decimal + " / &" + named + ";" : decimal;
   }
 
+  function htmlEntities(text) {
+    return codePointsOf(text).map(htmlEntity).join(" ");
+  }
+
   function algorithmicName(cp) {
     if (cp >= 0x4e00 && cp <= 0x9fff) {
       return "CJK UNIFIED IDEOGRAPH-" + cp.toString(16).toUpperCase();
@@ -248,11 +365,10 @@
     return null;
   }
 
-  function lookupName(char, catalogEntry) {
-    if (catalogEntry && catalogEntry.name) {
+  function lookupCodePointName(cp, catalogEntry) {
+    if (catalogEntry && catalogEntry.name && catalogEntry.cp === cp) {
       return catalogEntry.name;
     }
-    const cp = char.codePointAt(0);
     const table = global.UNICODE_NAMES || {};
     const fromTable = table[cp.toString(16).toUpperCase()];
     if (fromTable) {
@@ -261,23 +377,54 @@
     return algorithmicName(cp) || toCodePointLabel(cp);
   }
 
+  function lookupName(char, catalogEntry) {
+    const cps = codePointsOf(char);
+    if (!cps.length) {
+      return "";
+    }
+    if (cps.length === 1) {
+      return lookupCodePointName(cps[0], catalogEntry);
+    }
+    return cps
+      .map((cp, index) => lookupCodePointName(cp, index === 0 ? catalogEntry : null))
+      .join(" + ");
+  }
+
+  function displayCharacter(char) {
+    if (char === " ") {
+      return "␠ (space)";
+    }
+    if (char === "\t") {
+      return "\\t (tab)";
+    }
+    if (char === "\n") {
+      return "\\n (line feed)";
+    }
+    if (char === "\r") {
+      return "\\r (carriage return)";
+    }
+    return char;
+  }
+
   function inspectCharacter(char, catalogEntry) {
-    const cp = char.codePointAt(0);
+    const cps = codePointsOf(char);
+    const cp = cps.length ? cps[0] : char.codePointAt(0);
     const name = lookupName(char, catalogEntry);
     const category = catalogEntry && catalogEntry.category ? catalogEntry.category : "Pasted / typed";
     return {
-      character: char === " " ? "␠ (space)" : char,
+      character: displayCharacter(char),
       copyCharacter: char,
       nameCategory: name + " · " + category,
-      codePoint: toCodePointLabel(cp),
-      decimal: String(cp),
-      htmlEntity: htmlEntity(cp),
+      codePoint: cps.map(toCodePointLabel).join(" "),
+      decimal: cps.map(String).join(" "),
+      htmlEntity: htmlEntities(char),
       utf8: utf8HexBytes(char),
       jsEscape: jsEscape(char),
       cssEscape: cssEscape(char),
       name: name,
       category: category,
       cp: cp,
+      cps: cps,
     };
   }
 
@@ -291,8 +438,10 @@
     }
     const hex = entry.cp.toString(16).toLowerCase();
     const padded = hex.padStart(4, "0");
+    const strippedQuery = stripPresentation(query);
     const haystacks = [
       entry.char,
+      stripPresentation(entry.char),
       entry.display,
       entry.name.toLowerCase(),
       entry.category.toLowerCase(),
@@ -303,11 +452,17 @@
       "0x" + hex,
       String(entry.cp),
     ];
-    return haystacks.some((value) => String(value).toLowerCase().includes(query));
+    return haystacks.some((value) => {
+      const haystack = String(value).toLowerCase();
+      return haystack.includes(query) || (strippedQuery && haystack.includes(strippedQuery));
+    });
   }
 
   global.UnicodeInspector = {
     firstCodePoint,
+    segmentGraphemes,
+    stripPresentation,
+    pickInspectTarget,
     toCodePointLabel,
     utf8HexBytes,
     jsEscape,

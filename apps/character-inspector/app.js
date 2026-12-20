@@ -20,29 +20,53 @@
   }
 
   function findCatalogEntry(char) {
-    return catalog.find((entry) => entry.char === char) || null;
+    const exact = catalog.find((entry) => entry.char === char);
+    if (exact) {
+      return exact;
+    }
+    const stripped = inspectorApi.stripPresentation(char);
+    if (stripped && stripped !== char) {
+      return catalog.find((entry) => entry.char === stripped) || null;
+    }
+    return null;
   }
 
   function setCopyStatus(message) {
     copyStatus.textContent = message;
   }
 
+  function copyWithFallback(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    const copied = document.execCommand("copy");
+    area.remove();
+    return copied;
+  }
+
   async function copyValue(text) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(text);
-      } else {
-        const area = document.createElement("textarea");
-        area.value = text;
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand("copy");
-        area.remove();
+        setCopyStatus("Copied: " + text);
+        return;
       }
-      setCopyStatus("Copied: " + text);
     } catch (error) {
-      setCopyStatus("Copy failed. Select the value and copy it manually.");
+      // Fall through to the textarea copy path when clipboard permission is denied.
     }
+    try {
+      if (copyWithFallback(text)) {
+        setCopyStatus("Copied: " + text);
+        return;
+      }
+    } catch (error) {
+      // Report the failure below.
+    }
+    setCopyStatus("Copy failed. Select the value and copy it manually.");
   }
 
   function renderInspector(char, catalogEntry) {
@@ -62,7 +86,7 @@
       node.textContent = values[field];
       node.dataset.copy = field === "character" ? info.copyCharacter : values[field];
     });
-    selectedKey = catalogEntry ? catalogKey(catalogEntry) : "pasted:" + info.cp;
+    selectedKey = catalogEntry ? catalogKey(catalogEntry) : "pasted:" + info.codePoint;
     highlightSelected();
   }
 
@@ -107,21 +131,17 @@
 
   function inspectFromSearch() {
     const raw = searchBox.value;
-    const trimmed = raw.trim();
-    const chars = Array.from(trimmed);
-    const pastedSymbol = chars.find((char) => char.codePointAt(0) > 127);
-    if (chars.length === 1) {
-      renderInspector(chars[0], findCatalogEntry(chars[0]));
-    } else if (pastedSymbol) {
-      renderInspector(pastedSymbol, findCatalogEntry(pastedSymbol));
+    const target = inspectorApi.pickInspectTarget(raw);
+    if (target) {
+      renderInspector(target, findCatalogEntry(target));
     }
     renderGrid();
     const query = inspectorApi.normalizeQuery(raw);
-    if (!query) {
+    if (!query || target) {
       return;
     }
     const hexMatch = query.match(/^(?:u\+|0x)?([0-9a-f]{2,6})$/i);
-    if (hexMatch && chars.length !== 1) {
+    if (hexMatch) {
       const cp = parseInt(hexMatch[1], 16);
       if (cp >= 0 && cp <= 0x10ffff && !(cp >= 0xd800 && cp <= 0xdfff)) {
         const char = String.fromCodePoint(cp);
