@@ -1,0 +1,371 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Concept: Acid Brutalist Field Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            concrete: "#E4E4DF",
+            "concrete-light": "#F4F4F0",
+            pitch: "#09090B",
+            "on-pitch": "#F4F4F0",
+            acid: "#C8FF00",
+            "on-acid": "#09090B",
+            cobalt: "#0038FF",
+            "on-cobalt": "#FFFFFF",
+            "pitch-muted": "#3F3F46"
+          },
+          fontFamily: {
+            display: ["Syne", "sans-serif"],
+            body: ["Space Grotesk", "sans-serif"],
+            mono: ["JetBrains Mono", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="min-h-screen bg-concrete text-pitch font-body antialiased flex flex-col">
+  <!-- Brutalist Header -->
+  <header class="sticky top-0 z-40 bg-pitch text-on-pitch border-b-2 border-pitch">
+    <div class="px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 bg-acid text-on-acid flex items-center justify-center border-2 border-on-pitch">
+          <span class="material-symbols-outlined text-[20px]">shield</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-acid">CIVIC NODE</span>
+            <span class="w-2 h-2 bg-acid"></span>
+          </div>
+          <h1 class="font-display text-[15px] font-extrabold leading-none text-on-pitch">Compartment</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="bg-concrete-light text-pitch px-2 py-1 border border-pitch flex flex-col items-end">
+          <span class="font-mono text-[9px] font-bold flex items-center gap-1">
+            <span class="material-symbols-outlined text-[11px]">sensors</span>
+            BLE ARMED
+          </span>
+          <span class="font-mono text-[9px] text-pitch-muted">BLK#849.20K</span>
+        </div>
+        <div class="w-8 h-8 bg-cobalt text-on-cobalt flex items-center justify-center border border-on-pitch">
+          <span class="material-symbols-outlined text-[17px]">person</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col p-4 pb-24 gap-4">
+    <!-- Top Authority Bar -->
+    <div class="flex items-center justify-between">
+      <a href="#" class="inline-flex items-center gap-1.5 bg-concrete-light border-2 border-pitch px-2.5 py-1 shadow-[2px_2px_0px_#09090B] hover:bg-acid transition-colors">
+        <span class="material-symbols-outlined text-[15px]">arrow_back</span>
+        <span class="font-mono text-[10px] font-bold uppercase">CIVIC SAFEGUARD CONSOLE</span>
+      </a>
+      <span class="bg-acid text-on-acid border-2 border-pitch px-2 py-1 font-mono text-[10px] font-bold uppercase shadow-[2px_2px_0px_#09090B]">SYS.LIVE</span>
+    </div>
+
+    <!-- Acid-Lime Brutalist Hero Block -->
+    <section class="bg-acid text-on-acid border-2 border-pitch p-4 shadow-[4px_4px_0px_#09090B] flex flex-col gap-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex flex-col gap-1">
+          <span class="font-mono text-[10px] font-bold uppercase bg-pitch text-on-pitch px-2 py-0.5 w-fit">DIRECTIVE 24-C // STATUTORY SAFEGUARDING AUDIT</span>
+          <h2 class="font-display text-[25px] font-extrabold leading-tight mt-1">Multi-Vector Risk Assessment</h2>
+          <p class="text-[12px] font-semibold text-pitch">Subject: Elderly Resident (WN1) · Primary Carer: Standish (WN6)</p>
+        </div>
+      </div>
+
+      <div class="bg-concrete-light border-2 border-pitch p-3 flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] font-bold uppercase text-pitch-muted block">RESILIENCE</span>
+          <span class="font-display text-[36px] font-extrabold leading-none text-pitch tabular-nums">98.4%</span>
+        </div>
+        <div class="text-right flex flex-col items-end gap-1">
+          <span class="bg-pitch text-acid font-mono text-[10px] font-bold px-2 py-0.5">STATUS: LOW / NOMINAL</span>
+          <span class="font-mono text-[10px] text-pitch-muted">14:20 GMT · CONTINUOUS</span>
+        </div>
+      </div>
+
+      <div class="w-full h-3 bg-concrete-light border-2 border-pitch">
+        <div class="h-full bg-cobalt" style="width: 98.4%;"></div>
+      </div>
+
+      <div class="flex items-center justify-between font-mono text-[10px] font-bold">
+        <span>ORDNANCE LOCK: WN1 BASIN</span>
+        <span class="bg-cobalt text-on-cobalt px-2 py-0.5">ENCLAVE SECURE</span>
+      </div>
+    </section>
+
+    <!-- Vector Matrix Banner -->
+    <div class="bg-pitch text-on-pitch px-3 py-2 flex items-center justify-between border-2 border-pitch">
+      <span class="font-mono text-[10px] font-bold uppercase tracking-wider">ACTIVE TELEMETRY VECTORS (4/4 PASS)</span>
+      <span class="font-mono text-[10px] font-bold text-acid">BLK#849.204</span>
+    </div>
+
+    <!-- Vector 01 -->
+    <section class="bg-concrete-light border-2 border-pitch p-4 shadow-[4px_4px_0px_#09090B] flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-pitch pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-cobalt">air</span>
+          <div>
+            <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted block">VECTOR 01 // ATMOSPHERIC</span>
+            <h3 class="font-display text-[17px] font-bold leading-tight">Environmental &amp; Respiratory</h3>
+          </div>
+        </div>
+        <span class="bg-acid text-on-acid border border-pitch px-2 py-0.5 font-mono text-[10px] font-bold uppercase">TOLERABLE</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-concrete border-2 border-pitch p-2.5 flex flex-col">
+          <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted">INDOOR PARTICULATE</span>
+          <span class="font-mono text-[14px] font-bold text-pitch tabular-nums">11.4 µg/m³ <span class="text-cobalt text-[10px]">PM2.5</span></span>
+          <span class="text-[11px] font-semibold text-pitch mt-0.5">Filtration Active</span>
+        </div>
+        <div class="bg-concrete border-2 border-pitch p-2.5 flex flex-col">
+          <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted">CORRIDOR INDEX</span>
+          <span class="font-mono text-[14px] font-bold text-pitch tabular-nums">DAQI 3 <span class="text-pitch-muted text-[10px]">/ ENCLAVE</span></span>
+          <span class="text-[11px] text-pitch-muted mt-0.5">Transit DAQI 4</span>
+        </div>
+      </div>
+      <div class="bg-cobalt text-on-cobalt p-2.5 border-2 border-pitch flex items-start gap-2">
+        <span class="material-symbols-outlined text-[16px] mt-0.5">alt_route</span>
+        <div>
+          <span class="font-mono text-[9px] font-bold uppercase block">TRANSIT ADVISORY ACTIVE</span>
+          <p class="text-[12px] leading-snug">Recommend B5249 clean-air bypass for routine transport to minimize pulmonary load.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vector 02 -->
+    <section class="bg-concrete-light border-2 border-pitch p-4 shadow-[4px_4px_0px_#09090B] flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-pitch pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-pitch">emergency</span>
+          <div>
+            <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted block">VECTOR 02 // ACOUSTIC &amp; LOCATION</span>
+            <h3 class="font-display text-[17px] font-bold leading-tight">Audible Dispatch &amp; RTK Fix</h3>
+          </div>
+        </div>
+        <span class="bg-pitch text-acid px-2 py-0.5 font-mono text-[10px] font-bold uppercase">ARMED &amp; HOT</span>
+      </div>
+      <div class="bg-concrete border-2 border-pitch p-2.5 flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted">TRANSDUCER CALIBRATION</span>
+          <span class="font-mono text-[10px] font-bold text-cobalt">45 dB PULSE TEST OK</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-[12px] font-medium">High-Decibel Emergency Threshold:</span>
+          <span class="font-mono text-[13px] font-bold text-pitch">115 dB Ready</span>
+        </div>
+      </div>
+      <div class="bg-concrete border-2 border-pitch p-2.5 flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted flex items-center gap-1">
+            <span class="material-symbols-outlined text-[13px] text-cobalt">pin_drop</span>
+            ORDNANCE RTK ACCURACY
+          </span>
+          <span class="font-mono text-[10px] font-bold text-cobalt">±1.8m CERTAIN</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[11px] text-pitch">///parish.wigan.basin</span>
+          <span class="font-mono text-[10px] font-bold text-pitch">999 CAD ESCALATION: IDLE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vector 03: Field ID Card -->
+    <section class="bg-concrete-light border-2 border-pitch p-4 shadow-[4px_4px_0px_#09090B] flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-pitch pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-cobalt">quick_reference</span>
+          <div>
+            <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted block">VECTOR 03 // DISPATCH WINDOW</span>
+            <h3 class="font-display text-[17px] font-bold leading-tight">Carer Proximity Corridor</h3>
+          </div>
+        </div>
+        <span class="bg-acid text-on-acid border border-pitch px-2 py-0.5 font-mono text-[10px] font-bold uppercase">OPTIMAL</span>
+      </div>
+
+      <div class="flex items-center gap-3 bg-concrete border-2 border-pitch p-2.5">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrCUCprTYvAyMr_tekEDh-5ggaiAx3VtqEOgAEq6mayrJ8-6CdqQA2-FULXAQQVeqf9hBISK7dymuE61eSOqw-8NC9KZu4UiGyj-xqbeDe9k3bScxXWxjSDxilbBR1d4SElU0Akgd77DpKexG44OIsFnfR5TJSgiaX_8evnwsOA5ZmizDwd-RZBDlRFyr-MljJFtPjGu34VR-xCv0cI1G5tQhmk9oNGxqMnvY3Ku9PY_cMbGwCy2uf8azQXXYramkUUv_g" alt="Portrait of Margaret Davies" class="w-14 h-14 object-cover border-2 border-pitch shrink-0" data-stitch-original-src="bba07a9ade20c87a===../../images/carer_portrait_brutalist.jpg">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display text-[17px] font-bold truncate">Margaret Davies</span>
+            <span class="font-mono text-[11px] font-bold bg-pitch text-acid px-1.5 py-0.5 tabular-nums">3.4 km</span>
+          </div>
+          <span class="text-[12px] text-pitch-muted block truncate">Designated Kin Carer · Standish WN6</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-concrete border-2 border-pitch p-2.5 flex flex-col">
+          <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted">TRANSIT ESTIMATE</span>
+          <span class="font-mono text-[14px] font-bold text-cobalt tabular-nums">~9 MIN MOTOR</span>
+          <span class="text-[11px] text-pitch-muted">Threshold: &lt;20 min</span>
+        </div>
+        <div class="bg-concrete border-2 border-pitch p-2.5 flex flex-col">
+          <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted">CARRIER ENCLAVE</span>
+          <span class="font-mono text-[14px] font-bold text-pitch tabular-nums">O2-UK 420ms</span>
+          <span class="text-[11px] font-semibold text-cobalt">SMS Ack Confirmed</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t-2 border-pitch pt-2">
+        <span class="text-[12px] font-medium">Local Mesh Secondary Safeguard:</span>
+        <span class="font-mono text-[10px] font-bold text-cobalt uppercase">STANDBY (2 Responders)</span>
+      </div>
+    </section>
+
+    <!-- Vector 04 -->
+    <section class="bg-concrete-light border-2 border-pitch p-4 shadow-[4px_4px_0px_#09090B] flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-pitch pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[20px] text-pitch">verified_user</span>
+          <div>
+            <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted block">VECTOR 04 // CRYPTOGRAPHIC SEAL</span>
+            <h3 class="font-display text-[17px] font-bold leading-tight">Wellbeing &amp; zk-PoL Proof</h3>
+          </div>
+        </div>
+        <span class="bg-acid text-on-acid border border-pitch px-2 py-0.5 font-mono text-[10px] font-bold uppercase">ASSURED</span>
+      </div>
+      <div class="bg-concrete border-2 border-pitch p-2.5 flex flex-col gap-1">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-[9px] font-bold uppercase text-pitch-muted">ZK-PROOF OF LIFE (ON-DEVICE)</span>
+          <span class="font-mono text-[10px] font-bold text-cobalt">VALIDATED 11:14 GMT</span>
+        </div>
+        <p class="font-mono text-[11px] text-pitch truncate">BLAKE2B: 7c89a03f4e82b3d9...10e4a7d6 (ZERO TAMPER)</p>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-[10px] font-bold uppercase text-pitch-muted">CHASSIS CIRCUIT SENSORS</span>
+        <span class="font-mono text-[10px] font-bold text-cobalt">0 ANOMALIES</span>
+      </div>
+    </section>
+
+    <!-- Brutalist Action Buttons -->
+    <section class="flex flex-col gap-2.5">
+      <button id="transmitReportBtn" type="button" class="w-full bg-cobalt text-on-cobalt border-2 border-pitch shadow-[4px_4px_0px_#09090B] font-display text-[15px] font-bold h-12 px-4 flex items-center justify-center gap-2 hover:bg-pitch transition-colors cursor-pointer">
+        <span class="material-symbols-outlined text-[19px]" id="transmitIcon">send</span>
+        <span id="transmitText">TRANSMIT REPORT TO CARER</span>
+      </button>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="downloadPdfBtn" type="button" class="bg-concrete-light text-pitch border-2 border-pitch shadow-[3px_3px_0px_#09090B] h-10 px-3 flex items-center justify-center gap-1.5 hover:bg-acid transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[16px] text-cobalt">picture_as_pdf</span>
+          <span class="font-mono text-[10px] font-bold">DOSSIER (.PDF)</span>
+        </button>
+        <button id="viewLogBtn" type="button" class="bg-concrete-light text-pitch border-2 border-pitch shadow-[3px_3px_0px_#09090B] h-10 px-3 flex items-center justify-center gap-1.5 hover:bg-acid transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-[16px] text-pitch">data_object</span>
+          <span class="font-mono text-[10px] font-bold">AUDIT LOG (.JSON)</span>
+        </button>
+      </div>
+      <div id="actionToast" class="hidden w-full bg-pitch text-acid border-2 border-pitch p-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]">check_circle</span>
+          <span class="font-mono text-[11px]" id="toastMsg">Dispatch transmission queued to Margaret Davies.</span>
+        </div>
+        <button type="button" class="text-on-pitch hover:text-acid" onclick="document.getElementById(&#39;actionToast&#39;).classList.add(&#39;hidden&#39;)">
+          <span class="material-symbols-outlined text-[16px]">close</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Statutory Footer -->
+    <footer class="bg-pitch text-on-pitch border-2 border-pitch p-3.5 flex flex-col gap-1">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1 text-acid">
+          <span class="material-symbols-outlined text-[14px]">gavel</span>
+          <span class="font-mono text-[9px] font-bold tracking-widest uppercase">OFFICIAL-SENSITIVE // CROWN CIVIC SAFEGUARD</span>
+        </div>
+        <span class="font-mono text-[10px] text-concrete">ISO 27001</span>
+      </div>
+      <p class="font-mono text-[10px] text-concrete leading-relaxed">
+        EQUALITY ACT 2010 · CARE ACT 2014 S.42 STATUTORY SAFEGUARDING ENCLAVE · ZERO PII TELEMETRY PRESERVED · AUTOMATED CIVIC CORRIDOR DISPATCH LEVEL 1.
+      </p>
+    </footer>
+  </main>
+
+  <!-- Industrial Bottom Rail -->
+  <nav class="fixed bottom-0 w-full z-50 bg-concrete-light border-t-2 border-pitch">
+    <div class="grid grid-cols-5 divide-x-2 divide-pitch h-16">
+      <a href="#" class="flex flex-col items-center justify-center bg-acid text-on-acid">
+        <span class="material-symbols-outlined text-[19px]">grid_view</span>
+        <span class="font-mono text-[8px] font-bold uppercase mt-0.5">COMPARTMENT</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center text-pitch hover:bg-concrete">
+        <span class="material-symbols-outlined text-[19px]">receipt_long</span>
+        <span class="font-mono text-[8px] font-bold uppercase mt-0.5">STRAP LEDGER</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center text-pitch hover:bg-concrete">
+        <span class="material-symbols-outlined text-[19px]">near_me</span>
+        <span class="font-mono text-[8px] font-bold uppercase mt-0.5">TRANSIT</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center text-pitch hover:bg-concrete">
+        <span class="material-symbols-outlined text-[19px]">gavel</span>
+        <span class="font-mono text-[8px] font-bold uppercase mt-0.5">INTERDICT</span>
+      </a>
+      <a href="#" class="flex flex-col items-center justify-center text-pitch hover:bg-concrete">
+        <span class="material-symbols-outlined text-[19px]">inventory_2</span>
+        <span class="font-mono text-[8px] font-bold uppercase mt-0.5">ARCHIVE</span>
+      </a>
+    </div>
+  </nav>
+
+  <script>
+    const transmitBtn = document.getElementById('transmitReportBtn');
+    const transmitIcon = document.getElementById('transmitIcon');
+    const transmitText = document.getElementById('transmitText');
+    const actionToast = document.getElementById('actionToast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    if (transmitBtn) {
+      transmitBtn.addEventListener('click', () => {
+        transmitText.innerText = 'DISPATCHING TO CARER ENCLAVE...';
+        transmitIcon.classList.add('animate-spin');
+        transmitIcon.innerText = 'sync';
+        transmitBtn.disabled = true;
+        setTimeout(() => {
+          transmitIcon.classList.remove('animate-spin');
+          transmitIcon.innerText = 'mark_email_read';
+          transmitText.innerText = 'ENCLAVE ACKNOWLEDGED (WN6)';
+          actionToast.classList.remove('hidden');
+          toastMsg.innerText = 'Report transmitted. Carer SMS digest delivered via O2-UK Enclave.';
+          setTimeout(() => {
+            transmitBtn.disabled = false;
+            transmitIcon.innerText = 'send';
+            transmitText.innerText = 'TRANSMIT REPORT TO CARER';
+          }, 4000);
+        }, 950);
+      });
+    }
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+    if (downloadPdfBtn) {
+      downloadPdfBtn.addEventListener('click', () => {
+        actionToast.classList.remove('hidden');
+        toastMsg.innerText = 'Generating S.42 Statutory Risk Dossier PDF...';
+      });
+    }
+    const viewLogBtn = document.getElementById('viewLogBtn');
+    if (viewLogBtn) {
+      viewLogBtn.addEventListener('click', () => {
+        actionToast.classList.remove('hidden');
+        toastMsg.innerText = 'Blake2b-256 Telemetry JSON audit stream verified.';
+      });
+    }
+  </script>
+
+
+</body></html>

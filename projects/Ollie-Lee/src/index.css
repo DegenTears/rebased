@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-concrete: #E4E4DF;
+  --color-concrete-light: #F4F4F0;
+  --color-pitch: #09090B;
+  --color-on-pitch: #F4F4F0;
+  --color-acid: #C8FF00;
+  --color-on-acid: #09090B;
+  --color-cobalt: #0038FF;
+  --color-on-cobalt: #FFFFFF;
+  --color-pitch-muted: #3F3F46;
+
+  --font-display: "Syne", sans-serif;
+  --font-body: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #E4E4DF;
+    color: #09090B;
+    overscroll-behavior: none;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #0038FF;
+    outline-offset: 2px;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+.brutalist-shadow {
+  box-shadow: 4px 4px 0px #09090B;
+}
+
+.brutalist-shadow-sm {
+  box-shadow: 2px 2px 0px #09090B;
+}
+
+.brutalist-shadow-md {
+  box-shadow: 3px 3px 0px #09090B;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

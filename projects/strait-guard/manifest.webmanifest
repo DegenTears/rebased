@@ -1,0 +1,19 @@
+{
+  "name": "Vesper Strait",
+  "short_name": "Vesper",
+  "description": "Endless pixel-art naval escort. Drag to steer the tanker up the strait.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071014",
+  "theme_color": "#071014",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

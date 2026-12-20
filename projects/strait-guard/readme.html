@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>strait-guard README</title>
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../hub.css" />
+  </head>
+  <body>
+    <header>
+      <h1>strait-guard</h1>
+      <p>Project notes from the Super Repo.</p>
+      <p class="header-nav"><a href="../../index.html">Back to Super Repo hub</a></p>
+    </header>
+    <main class="container">
+      <article class="panel readme">
+        <h1>Vesper Strait</h1>
+<p>An endless 16-bit naval escort. You guide an oil tanker up a rocky strait while a lantern ship ahead clears mines. The channel narrows, the weather changes, and the run lasts as long as the hull does.</p>
+<p>Everything in the game is original: pixel art drawn in code, and music and sound effects synthesized in the browser. Nothing is loaded from a server.</p>
+<h2>Play</h2>
+<p>Open <code>vesper-strait.html</code> directly. That one file contains the game, the art, and the sound code, so a phone&#x27;s file browser or a desktop <code>file://</code> link plays it with no server and no network.</p>
+<p>From this folder, the modular copy also runs on a static server:</p>
+<pre><code>python3 -m http.server 8741</code></pre>
+<p>Open <a href="http://127.0.0.1:8741">http://127.0.0.1:8741</a>. Use a tall, narrow window, or a phone. The page is a static site, so any static host works. Add it to the home screen for a fullscreen portrait app.</p>
+<h2>Controls</h2>
+<ul>
+<li>Drag anywhere to steer left and right. The tanker keeps moving forward. There is no joystick and no buttons during a run.</li>
+<li>A mouse drag does the same thing. Arrow keys or A and D steer on a keyboard.</li>
+<li>Tap the title screen to start. Sound starts on that first touch.</li>
+<li>After a wreck, tap to sail again immediately.</li>
+<li>Mute lives only on the title screen and the game-over screen.</li>
+</ul>
+<h2>How a run works</h2>
+<ul>
+<li>The hull takes three hits. Each hit shakes the screen, buzzes the phone, and gives a short moment of invulnerability.</li>
+<li>The score climbs with distance. A near miss adds 100. A mine the escort destroys adds 50. Pickups add 25. The bonuses float up from the spot where they happened.</li>
+<li>Sonar buoys light up hidden mines for five seconds. Shield crates wrap the tanker and absorb one hit.</li>
+<li>Every 20 seconds the next zone arrives. The strait narrows, mines come faster, and the palette changes: Greenmere, Sand Reef, Night Glass, then Gale Wrack with rain and waves. The cycle repeats and keeps getting harder. The channel stops narrowing once it is still wide enough to pass.</li>
+<li>Fog banks dim the water. Coasts keep a bright rim, and hazards inside the fog are drawn as silhouettes. Hidden mines stay faint rather than invisible. Patrol boats flash a marker at the screen edge before they reach you.</li>
+<li>The careful line up the middle of the channel is always wide enough for the tanker, including the drift of mines and the sweep of patrols. Leaving that line is what gets the hull hit.</li>
+<li>The top five scores are kept in local storage on this device. A new personal best is marked on the wreck screen.</li>
+</ul>
+<p>The small heads-up display shows score, distance, three hull pips, the seconds until the next zone, and any sonar or shield that is active.</p>
+<h2>Tests</h2>
+<pre><code>npm test</code></pre>
+<p><code>test/fairness.js</code> sails several seeded runs, including a four-minute one, on the guaranteed line at a comfortable steering speed. It checks that the hull is never hit, the channel never closes past its limit, and mines, patrols, fog, hidden mines, pickups, and escort kills all show up.</p>
+      </article>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#071014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Vesper Strait — an endless pixel-art naval escort. Drag to steer the tanker.">
+<title>Vesper Strait</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2016%2016%22%20shape-rendering%3D%22crispEdges%22%3E%20%3Crect%20width%3D%2216%22%20height%3D%2216%22%20fill%3D%22%2307141c%22%2F%3E%20%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%223%22%20height%3D%2216%22%20fill%3D%22%231c3228%22%2F%3E%20%3Crect%20x%3D%2213%22%20y%3D%220%22%20width%3D%223%22%20height%3D%2216%22%20fill%3D%22%231c3228%22%2F%3E%20%3Crect%20x%3D%223%22%20y%3D%220%22%20width%3D%2210%22%20height%3D%2216%22%20fill%3D%22%230e3038%22%2F%3E%20%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%224%22%20height%3D%222%22%20fill%3D%22%23243830%22%2F%3E%20%3Crect%20x%3D%227%22%20y%3D%221%22%20width%3D%222%22%20height%3D%222%22%20fill%3D%22%23f0d080%22%2F%3E%20%3Crect%20x%3D%225%22%20y%3D%226%22%20width%3D%226%22%20height%3D%228%22%20fill%3D%22%236a4a30%22%2F%3E%20%3Crect%20x%3D%226%22%20y%3D%227%22%20width%3D%224%22%20height%3D%225%22%20fill%3D%22%23e0d0b0%22%2F%3E%20%3Crect%20x%3D%226%22%20y%3D%228%22%20width%3D%224%22%20height%3D%221%22%20fill%3D%22%23c4443c%22%2F%3E%20%3Crect%20x%3D%224%22%20y%3D%2213%22%20width%3D%228%22%20height%3D%221%22%20fill%3D%22%23e4fff4%22%2F%3E%20%3C%2Fsvg%3E">
+<style>
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #071014;
+  color: #e8f6dc;
+  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -webkit-touch-callout: none;
+}
+
+#mute {
+  position: fixed;
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #e8f6dc;
+  background: rgba(7, 16, 20, 0.82);
+  border: 2px solid #f0d080;
+  border-radius: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#mute[hidden] {
+  display: none !important;
+}
+
+#mute svg {
+  display: block;
+  shape-rendering: crispEdges;
+  fill: currentColor;
+}
+
+#mute .cross {
+  display: none;
+}
+
+#mute.is-muted {
+  color: #ff5a4a;
+  border-color: #ff5a4a;
+}
+
+#mute.is-muted .wave {
+  display: none;
+}
+
+#mute.is-muted .cross {
+  display: block;
+}
+
+#mute:focus-visible {
+  outline: 2px solid #8ee7ff;
+  outline-offset: 2px;
+}
+
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Vesper Strait. Drag anywhere to steer the tanker."></canvas>
+<button id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+  <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true">
+    <rect x="1" y="6" width="3" height="4"></rect>
+    <rect x="4" y="4" width="2" height="8"></rect>
+    <rect class="wave" x="8" y="3" width="2" height="10"></rect>
+    <rect class="wave" x="11" y="1" width="2" height="14"></rect>
+    <g class="cross">
+      <rect x="8" y="3" width="2" height="2"></rect>
+      <rect x="10" y="5" width="2" height="2"></rect>
+      <rect x="12" y="7" width="2" height="2"></rect>
+      <rect x="10" y="9" width="2" height="2"></rect>
+      <rect x="8" y="11" width="2" height="2"></rect>
+      <rect x="12" y="3" width="2" height="2"></rect>
+      <rect x="10" y="5" width="2" height="2"></rect>
+      <rect x="8" y="7" width="2" height="2"></rect>
+      <rect x="10" y="9" width="2" height="2"></rect>
+      <rect x="12" y="11" width="2" height="2"></rect>
+    </g>
+  </svg>
+</button>
+<script>
+/* rng.js */
+/** Mulberry32 and small helpers. World generation stays on its own stream. */
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function rng() {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hash(n) {
+  n = Math.imul(n ^ (n >>> 16), 2246822507);
+  n = Math.imul(n ^ (n >>> 13), 3266489909);
+  return (n ^= n >>> 16) >>> 0;
+}
+
+function clamp(v, a, b) {
+  return v < a ? a : v > b ? b : v;
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+/* theme.js */
+/** Four looping strait themes. Colors are original, tuned as a 16-bit palette. */
+
+
+
+const THEMES = [
+  {
+    name: "GREENMERE",
+    water0: "#0e3038",
+    water1: "#164854",
+    water2: "#1e6874",
+    rock0: "#2c4636",
+    rock1: "#4e7050",
+    rock2: "#b4d488",
+    foam: "#e4fff4",
+    fog: "#b7d2c8",
+    hull: "#6a4a30",
+    hullDark: "#2a1c12",
+    deck: "#e0d0b0",
+    trim: "#c4443c",
+    escort: "#243830",
+    escortDeck: "#c5d2ae",
+    brass: "#f0d080",
+    mine: "#141c1c",
+    mineHi: "#b7c4b4",
+    patrol: "#2c4034",
+    patrolDeck: "#d5dcc4",
+    hud: "#e8f6dc",
+    accent: "#ffd86a",
+    warn: "#ff9a3c",
+    bad: "#ff5a4a",
+    shield: "#8ee7ff",
+    sonar: "#5dffe0",
+    night: 0,
+    storm: 0,
+    dust: 0,
+    gull: 1,
+  },
+  {
+    name: "SAND REEF",
+    water0: "#0c4a4e",
+    water1: "#147278",
+    water2: "#1e9690",
+    rock0: "#8a5c34",
+    rock1: "#c49258",
+    rock2: "#f2d59a",
+    foam: "#f4fff8",
+    fog: "#e4d0a4",
+    hull: "#5c4030",
+    hullDark: "#2a1a10",
+    deck: "#f0e2c4",
+    trim: "#a33a32",
+    escort: "#3c4034",
+    escortDeck: "#e6d2a4",
+    brass: "#ffe0a0",
+    mine: "#2a241c",
+    mineHi: "#d8c8a0",
+    patrol: "#6a5040",
+    patrolDeck: "#f0e0c0",
+    hud: "#fff4dc",
+    accent: "#ffe08a",
+    warn: "#ffb060",
+    bad: "#ff5a42",
+    shield: "#b6fff2",
+    sonar: "#7dffe8",
+    night: 0,
+    storm: 0,
+    dust: 1,
+    gull: 0,
+  },
+  {
+    name: "NIGHT GLASS",
+    water0: "#070b1c",
+    water1: "#101832",
+    water2: "#1a3058",
+    rock0: "#1a1c32",
+    rock1: "#3a3c68",
+    rock2: "#8a94d0",
+    foam: "#d0e4ff",
+    fog: "#1a2244",
+    hull: "#3a342c",
+    hullDark: "#141018",
+    deck: "#b7b2a4",
+    trim: "#8a3038",
+    escort: "#1a2038",
+    escortDeck: "#9aa4c8",
+    brass: "#ffd898",
+    mine: "#12141c",
+    mineHi: "#98a4c8",
+    patrol: "#24283c",
+    patrolDeck: "#c0c8e4",
+    hud: "#dce7ff",
+    accent: "#f0d78a",
+    warn: "#ffb86a",
+    bad: "#ff6a78",
+    shield: "#9fd0ff",
+    sonar: "#80f0ff",
+    night: 1,
+    storm: 0,
+    dust: 0,
+    gull: 0,
+  },
+  {
+    name: "GALE WRACK",
+    water0: "#1a242e",
+    water1: "#2a3a48",
+    water2: "#3a5364",
+    rock0: "#322e2a",
+    rock1: "#5a5148",
+    rock2: "#a09888",
+    foam: "#f2f6f8",
+    fog: "#a8b4be",
+    hull: "#4a4038",
+    hullDark: "#1c1814",
+    deck: "#c8c0b0",
+    trim: "#d06050",
+    escort: "#3a4044",
+    escortDeck: "#d0d4d4",
+    brass: "#f0e2b0",
+    mine: "#1a1c1e",
+    mineHi: "#c8d0d4",
+    patrol: "#4a4640",
+    patrolDeck: "#e4e0d4",
+    hud: "#eef3f6",
+    accent: "#f0e2b0",
+    warn: "#ffd0a0",
+    bad: "#ff6a58",
+    shield: "#d0ecff",
+    sonar: "#c8fff0",
+    night: 0,
+    storm: 1,
+    dust: 0,
+    gull: 0,
+  },
+];
+
+const HEX = new Map();
+
+function parseHex(h) {
+  let c = HEX.get(h);
+  if (!c) {
+    const s = h.replace("#", "");
+    c = [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
+    HEX.set(h, c);
+  }
+  return c;
+}
+
+function rgb(r, g, b) {
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+
+function lerpHex(a, b, t) {
+  const A = parseHex(a);
+  const B = parseHex(b);
+  return rgb(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+}
+
+const COLOR_KEYS = [
+  "water0", "water1", "water2", "rock0", "rock1", "rock2", "foam", "fog",
+  "hull", "hullDark", "deck", "trim", "escort", "escortDeck", "brass",
+  "mine", "mineHi", "patrol", "patrolDeck", "hud", "accent", "warn", "bad",
+  "shield", "sonar",
+];
+
+function themeAt(game) {
+  const a = THEMES[game.themeFrom % 4];
+  const b = THEMES[game.themeTo % 4];
+  const u = clamp(game.themeT, 0, 1);
+  const t = u * u * (3 - 2 * u);
+  const out = { name: t < 0.5 ? a.name : b.name };
+  for (const k of COLOR_KEYS) out[k] = lerpHex(a[k], b[k], t);
+  out.night = a.night + (b.night - a.night) * t;
+  out.storm = a.storm + (b.storm - a.storm) * t;
+  out.dust = a.dust + (b.dust - a.dust) * t;
+  out.gull = a.gull + (b.gull - a.gull) * t;
+  return out;
+}
+
+/* font.js */
+/** 3x5 pixel glyphs. Original, drawn as filled rectangles. */
+
+const G = {
+  " ": ["000", "000", "000", "000", "000"],
+  "0": ["111", "101", "101", "101", "111"],
+  "1": ["010", "110", "010", "010", "111"],
+  "2": ["111", "001", "111", "100", "111"],
+  "3": ["111", "001", "111", "001", "111"],
+  "4": ["101", "101", "111", "001", "001"],
+  "5": ["111", "100", "111", "001", "111"],
+  "6": ["111", "100", "111", "101", "111"],
+  "7": ["111", "001", "010", "010", "010"],
+  "8": ["111", "101", "111", "101", "111"],
+  "9": ["111", "101", "111", "001", "111"],
+  A: ["010", "101", "111", "101", "101"],
+  B: ["110", "101", "110", "101", "110"],
+  C: ["111", "100", "100", "100", "111"],
+  D: ["110", "101", "101", "101", "110"],
+  E: ["111", "100", "110", "100", "111"],
+  F: ["111", "100", "110", "100", "100"],
+  G: ["111", "100", "101", "101", "111"],
+  H: ["101", "101", "111", "101", "101"],
+  I: ["111", "010", "010", "010", "111"],
+  J: ["001", "001", "001", "101", "010"],
+  K: ["101", "101", "110", "101", "101"],
+  L: ["100", "100", "100", "100", "111"],
+  M: ["10101", "11111", "10101", "10101", "10101"],
+  N: ["110", "101", "101", "101", "101"],
+  O: ["111", "101", "101", "101", "111"],
+  P: ["111", "101", "111", "100", "100"],
+  Q: ["111", "101", "101", "111", "001"],
+  R: ["110", "101", "110", "101", "101"],
+  S: ["111", "100", "111", "001", "111"],
+  T: ["111", "010", "010", "010", "010"],
+  U: ["101", "101", "101", "101", "111"],
+  V: ["101", "101", "101", "101", "010"],
+  W: ["10101", "10101", "10101", "11111", "10101"],
+  X: ["101", "101", "010", "101", "101"],
+  Y: ["101", "101", "010", "010", "010"],
+  Z: ["111", "001", "010", "100", "111"],
+  "+": ["000", "010", "111", "010", "000"],
+  ".": ["000", "000", "000", "000", "010"],
+  "-": ["000", "000", "111", "000", "000"],
+  "!": ["010", "010", "010", "000", "010"],
+};
+
+function glyph(ch) {
+  return G[ch] || G[" "];
+}
+
+function textWidth(str, scale = 1) {
+  const s = String(str).toUpperCase();
+  if (!s.length) return 0;
+  let w = 0;
+  for (let i = 0; i < s.length; i++) {
+    w += glyph(s[i])[0].length * scale;
+    if (i !== s.length - 1) w += scale;
+  }
+  return w;
+}
+
+function text(ctx, str, x, y, color, scale = 1) {
+  const s = String(str).toUpperCase();
+  ctx.fillStyle = color;
+  let cx = x;
+  for (let i = 0; i < s.length; i++) {
+    const g = glyph(s[i]);
+    for (let r = 0; r < g.length; r++) {
+      const row = g[r];
+      for (let c = 0; c < row.length; c++) {
+        if (row[c] === "1") ctx.fillRect(cx + c * scale, y + r * scale, scale, scale);
+      }
+    }
+    cx += g[0].length * scale + scale;
+  }
+  return cx;
+}
+
+function textShadow(ctx, str, x, y, color, scale = 1, shadow = "rgba(0,0,0,0.8)") {
+  text(ctx, str, x + scale, y + scale, shadow, scale);
+  return text(ctx, str, x, y, color, scale);
+}
+
+function centerText(ctx, str, y, color, scale = 1, shadow = true) {
+  const w = textWidth(str, scale);
+  const x = Math.round((ctx.canvas.width - w) / 2);
+  if (shadow) textShadow(ctx, str, x, y, color, scale);
+  else text(ctx, str, x, y, color, scale);
+  return x;
+}
+
+/* sim.js */
+/**
+ * Vesper Strait simulation.
+ *
+ * Fairness invariant: a tanker that tracks the channel centerline, at a
+ * comfortable lateral speed, never intersects a mine, patrol, or coast.
+ * Hazards are placed outside the swept centerline over the whole overlap
+ * window, including their drift. Fog and hidden mines never remove that gap.
+ */
+
+
+
+
+const W = 180;
+const H = 320;
+const STEP = 2;
+const TANKER_Y = 246;
+const TANKER_HALF_W = 6;
+const TANKER_HALF_H = 15;
+const ESCORT_LEAD = 62;
+const MINE_R = 4;
+const PATROL_HW = 6;
+const PATROL_HH = 9;
+const MIN_W = 96;
+const START_W = 124;
+const BASE_SPEED = 36;
+const MAX_SPEED = 72;
+const ZONE_TIME = 20;
+const COAST_MARGIN = 6;
+const GAP = 5;
+const NEAR = 11;
+const COMFORT_LATERAL = 70;
+const KEY_SPEED = 118;
+const LOOK = TANKER_Y + 240;
+const SPAWN_LAG = 100;
+const ROCK_INSET = 8;
+
+function metersOf(dist) {
+  return Math.max(0, Math.floor(dist / 2));
+}
+
+function formatMeters(m) {
+  m = Math.max(0, Math.floor(m));
+  if (m >= 1000) {
+    const km = m / 1000;
+    return (km >= 10 ? km.toFixed(1) : km.toFixed(2)) + "KM";
+  }
+  return m + "M";
+}
+
+function createGame(seed) {
+  const s = seed >>> 0;
+  return {
+    seed: s,
+    rng: mulberry32(s || 1),
+    fx: mulberry32((s ^ 0xa5a5a5a5) >>> 0 || 2),
+    mode: "attract",
+    booted: false,
+    time: 0,
+    dist: 0,
+    score: 0,
+    zone: 0,
+    zoneTimer: ZONE_TIME,
+    speed: BASE_SPEED,
+    targetSpeed: BASE_SPEED,
+    targetWidth: START_W,
+    genWidth: START_W,
+    center: W / 2,
+    wander: W / 2,
+    wanderCd: 0,
+    startDist: -220,
+    frontier: -220,
+    samples: [],
+    spawnCursor: -220,
+    nextMine: 110,
+    nextPatrol: 240,
+    nextPickup: 320,
+    nextFog: 430,
+    pickupFlip: 0,
+    entities: [],
+    shots: [],
+    particles: [],
+    popups: [],
+    tanker: { x: W / 2, inv: 0, hull: 3 },
+    shield: false,
+    sonar: 0,
+    escort: { x: W / 2, cd: 0.45, flash: 0 },
+    shake: 0,
+    flash: 0,
+    banner: 0,
+    bannerName: THEMES[0].name,
+    themeFrom: 0,
+    themeTo: 0,
+    themeT: 1,
+    lightning: 0,
+    events: [],
+    tick: 0,
+    stats: { clears: 0, nears: 0, hits: 0 },
+    hitInfo: null,
+    board: null,
+  };
+}
+
+function begin(game) {
+  boot(game);
+  game.mode = "play";
+  const c = sampleAt(game, game.dist).center;
+  game.tanker.x = c;
+  game.escort.x = c;
+  game.banner = 2;
+  game.bannerName = THEMES[0].name;
+}
+
+function boot(game) {
+  if (game.booted) return;
+  generate(game);
+  const c = sampleAt(game, game.dist).center;
+  game.tanker.x = c;
+  game.escort.x = c;
+  game.booted = true;
+}
+
+function screenY(game, dist) {
+  return TANKER_Y - (dist - game.dist);
+}
+
+function posOf(game, e) {
+  const d = game.dist;
+  return {
+    x: e.cx + Math.sin(d * e.freq + e.phase) * e.amp,
+    dist: e.spawnDist + e.alongK * (d - e.dSpawn),
+  };
+}
+
+function fogAt(game, dist) {
+  let a = 0;
+  for (const e of game.entities) {
+    if (e.kind !== "fog") continue;
+    const end = e.spawnDist + e.len;
+    if (dist < e.spawnDist || dist > end) continue;
+    const edge = Math.min(dist - e.spawnDist, end - dist, 16) / 16;
+    if (edge > a) a = edge;
+  }
+  return a;
+}
+
+function sampleAt(game, dist) {
+  const samples = game.samples;
+  if (!samples.length) return { left: 28, right: W - 28, center: W / 2 };
+  const f = (dist - game.startDist) / STEP;
+  let i = Math.floor(f);
+  let t = f - i;
+  if (i < 0) {
+    i = 0;
+    t = 0;
+  }
+  if (i >= samples.length - 1) {
+    i = Math.max(0, samples.length - 1);
+    t = 0;
+  }
+  const a = samples[i];
+  const b = samples[Math.min(samples.length - 1, i + 1)];
+  return {
+    left: a.left + (b.left - a.left) * t,
+    right: a.right + (b.right - a.right) * t,
+    center: a.center + (b.center - a.center) * t,
+  };
+}
+
+function sweptWater(game, dist) {
+  let left = -Infinity;
+  let right = Infinity;
+  const a = dist - TANKER_HALF_H;
+  const b = dist + TANKER_HALF_H;
+  for (let d = a; d <= b; d += STEP) {
+    const s = sampleAt(game, d);
+    if (s.left > left) left = s.left;
+    if (s.right < right) right = s.right;
+  }
+  const s0 = sampleAt(game, a);
+  const s1 = sampleAt(game, b);
+  left = Math.max(left, s0.left, s1.left);
+  right = Math.min(right, s0.right, s1.right);
+  return { left, right };
+}
+
+function pressure(zone) {
+  const t = 1 - Math.exp(-zone / 7);
+  return {
+    t,
+    mineGap: 96 - t * 58,
+    patrolGap: 400 - t * 230,
+    hidden: 0.08 + t * 0.42,
+    fogGap: 520 - t * 260,
+    amp: 0.65 + t * 0.55,
+  };
+}
+
+function maxSlope(width, speed) {
+  const windowPx = (TANKER_HALF_H + PATROL_HH) * 2;
+  const pad = TANKER_HALF_W + PATROL_HW + GAP;
+  const sideNeed = PATROL_HW + 8;
+  const maxVar = width / 2 - pad - sideNeed;
+  const slopeRoom = Math.max(0.05, maxVar / windowPx);
+  const slopeReact = (COMFORT_LATERAL * 0.8) / Math.max(30, speed);
+  return Math.min(0.42, slopeRoom, slopeReact);
+}
+
+function generate(game) {
+  const target = game.dist + LOOK;
+  let guard = 0;
+  while (game.frontier < target && guard++ < 8000) {
+    appendSample(game);
+    game.frontier += STEP;
+  }
+  guard = 0;
+  while (game.spawnCursor < game.frontier - SPAWN_LAG && guard++ < 8000) {
+    const d = game.spawnCursor;
+    const p = pressure(game.zone);
+    if (d >= game.nextMine && d > 100) {
+      spawnMinePattern(game, d, p);
+      game.nextMine = d + p.mineGap;
+    }
+    if (d >= game.nextPatrol && d > 180) {
+      spawnPatrol(game, d, p);
+      game.nextPatrol = d + p.patrolGap * (0.85 + game.rng() * 0.4);
+    }
+    if (d >= game.nextPickup && d > 240) {
+      spawnPickup(game, d);
+      game.nextPickup = d + 460 + game.rng() * 220;
+    }
+    if (d >= game.nextFog && d > 300) {
+      spawnFog(game, d, p);
+      game.nextFog = d + p.fogGap * (0.8 + game.rng() * 0.5);
+    }
+    game.spawnCursor += STEP;
+  }
+  compact(game);
+}
+
+function appendSample(game) {
+  const rng = game.rng;
+  const speed = Math.max(game.speed, game.targetSpeed);
+  const slope = maxSlope(game.genWidth, speed);
+  const dw = clamp(game.targetWidth - game.genWidth, -0.055, 0.055);
+  game.genWidth = clamp(game.genWidth + dw, MIN_W, START_W + 4);
+  const width = game.genWidth;
+  const half = width / 2;
+  const lo = ROCK_INSET + half;
+  const hi = W - ROCK_INSET - half;
+
+  game.wanderCd -= STEP;
+  if (game.wanderCd <= 0) {
+    const reach = slope * (80 + rng() * 90);
+    const dir = rng() < 0.5 ? -1 : 1;
+    game.wander = clamp(game.center + dir * reach * (0.45 + rng()), lo, hi);
+    game.wanderCd = 80 + rng() * 130;
+  }
+  const maxDelta = slope * STEP;
+  game.center += clamp(game.wander - game.center, -maxDelta, maxDelta);
+  game.center = clamp(game.center, lo, hi);
+
+  const slack = width / 2 - TANKER_HALF_W - COAST_MARGIN;
+  const windowSteps = Math.ceil(((TANKER_HALF_H + MINE_R + 8) * 2) / STEP);
+  const n = game.samples.length;
+  let loB = -Infinity;
+  let hiB = Infinity;
+  for (let i = Math.max(0, n - windowSteps); i < n; i++) {
+    const c = game.samples[i].center;
+    loB = Math.max(loB, c - slack);
+    hiB = Math.min(hiB, c + slack);
+  }
+  if (loB <= hiB) game.center = clamp(game.center, Math.max(lo, loB), Math.min(hi, hiB));
+
+  const left = game.center - half;
+  const right = game.center + half;
+  game.samples.push({ left, right, center: game.center });
+}
+
+function compact(game) {
+  if (game.samples.length < 2400) return;
+  const keepFrom = game.dist - 800;
+  let drop = Math.floor((keepFrom - game.startDist) / STEP);
+  if (drop < 200) return;
+  drop = Math.min(drop, game.samples.length - 20);
+  game.samples.splice(0, drop);
+  game.startDist += drop * STEP;
+}
+
+function centerExtent(game, d0, d1) {
+  let lo = Infinity;
+  let hi = -Infinity;
+  const a = Math.max(game.startDist, d0);
+  const b = Math.min(game.frontier - STEP, d1);
+  if (!(b >= a)) {
+    const c = sampleAt(game, d0).center;
+    return { lo: c, hi: c };
+  }
+  for (let d = a; d <= b + 0.001; d += STEP) {
+    const c = sampleAt(game, d).center;
+    if (c < lo) lo = c;
+    if (c > hi) hi = c;
+  }
+  const c0 = sampleAt(game, d0).center;
+  const c1 = sampleAt(game, d1).center;
+  return { lo: Math.min(lo, c0, c1), hi: Math.max(hi, c0, c1) };
+}
+
+function sinExtent(d0, d1, freq, phase) {
+  const consider = (d, acc) => {
+    if (d < d0 - 1e-6 || d > d1 + 1e-6) return acc;
+    const s = Math.sin(d * freq + phase);
+    if (s < acc.min) acc.min = s;
+    if (s > acc.max) acc.max = s;
+    return acc;
+  };
+  const acc = { min: Infinity, max: -Infinity };
+  if (!(freq > 0) || d1 <= d0) {
+    const s = Math.sin(d0 * freq + phase);
+    return { min: s, max: s };
+  }
+  consider(d0, acc);
+  consider(d1, acc);
+  const a = d0 * freq + phase;
+  const b = d1 * freq + phase;
+  const startK = Math.ceil((a - Math.PI / 2) / Math.PI);
+  const endK = Math.floor((b - Math.PI / 2) / Math.PI);
+  for (let k = startK; k <= endK && k < startK + 8; k++) {
+    const ang = Math.PI / 2 + k * Math.PI;
+    consider((ang - phase) / freq, acc);
+  }
+  if (!(acc.min <= acc.max)) return { min: 0, max: 0 };
+  return acc;
+}
+
+function intersectSeg(a, b) {
+  if (!a || !b) return null;
+  const lo = Math.max(a[0], b[0]);
+  const hi = Math.min(a[1], b[1]);
+  if (hi - lo < 0.75) return null;
+  return [lo, hi];
+}
+
+/**
+ * Place a drifting hazard so every position it occupies while it overlaps
+ * the tanker stays outside the hit tube and inside the water.
+ */
+function tryPlace(game, spec) {
+  const { spawnDist, dSpawn, alongK, freq, phase, amp, hw, hh, side } = spec;
+  const denom = 1 - alongK;
+  if (denom < 0.35) return null;
+  const dMeet = (spawnDist - alongK * dSpawn) / denom;
+  const reach = TANKER_HALF_H + hh;
+  const half = reach / denom;
+  const d0 = dMeet - half;
+  const d1 = dMeet + half;
+  const distAt = (d) => spawnDist + alongK * (d - dSpawn);
+  if (d0 < game.startDist + STEP) return null;
+  if (Math.max(d1, distAt(d0), distAt(d1)) > game.frontier - STEP * 2) return null;
+
+  const se = sinExtent(d0, d1, freq, phase);
+  const pad = TANKER_HALF_W + hw + GAP;
+  const steps = Math.max(2, Math.ceil((d1 - d0) / STEP));
+  let pockets = null;
+  for (let i = 0; i <= steps; i++) {
+    const d = d0 + ((d1 - d0) * i) / steps;
+    const water = sampleAt(game, distAt(d));
+    const ext = centerExtent(game, d - TANKER_HALF_H, d + TANKER_HALF_H);
+    const forbLo = ext.lo - pad;
+    const forbHi = ext.hi + pad;
+    const waterLo = water.left + hw + 1;
+    const waterHi = water.right - hw - 1;
+    const left = waterLo < forbLo - 0.5 ? [waterLo, forbLo] : null;
+    const right = forbHi < waterHi - 0.5 ? [forbHi, waterHi] : null;
+    if (!pockets) pockets = { L: left, R: right };
+    else {
+      pockets.L = intersectSeg(pockets.L, left);
+      pockets.R = intersectSeg(pockets.R, right);
+    }
+  }
+  if (!pockets) return null;
+
+  const options = [];
+  if (pockets.L && side <= 0) options.push(["L", pockets.L]);
+  if (pockets.R && side >= 0) options.push(["R", pockets.R]);
+  if (!options.length) return null;
+  if (options.length === 2 && game.rng() < 0.5) options.reverse();
+
+  const spanLo = amp * se.min;
+  const spanHi = amp * se.max;
+  for (const [name, seg] of options) {
+    const cxLo = seg[0] - spanLo;
+    const cxHi = seg[1] - spanHi;
+    if (cxHi < cxLo) continue;
+    const tight = game.rng() < 0.6;
+    let cx;
+    if (!tight) cx = cxLo + game.rng() * (cxHi - cxLo);
+    else if (name === "L") cx = clamp(seg[1] - spanHi - game.rng() * 2.5, cxLo, cxHi);
+    else cx = clamp(seg[0] - spanLo + game.rng() * 2.5, cxLo, cxHi);
+    if (occupied(game, spawnDist, cx)) continue;
+    if (!sweepClear(game, { cx, amp, freq, phase, hw, d0, d1, distAt, pad })) continue;
+    return { cx };
+  }
+  return null;
+}
+
+function sweepClear(game, o) {
+  const steps = Math.max(2, Math.ceil((o.d1 - o.d0) / STEP));
+  for (let i = 0; i <= steps; i++) {
+    const d = o.d0 + ((o.d1 - o.d0) * i) / steps;
+    const x = o.cx + o.amp * Math.sin(d * o.freq + o.phase);
+    const water = sampleAt(game, o.distAt(d));
+    if (x - o.hw < water.left + 0.5 || x + o.hw > water.right - 0.5) return false;
+    const ext = centerExtent(game, d - TANKER_HALF_H, d + TANKER_HALF_H);
+    if (x > ext.lo - o.pad && x < ext.hi + o.pad) return false;
+  }
+  return true;
+}
+
+function occupied(game, dist, x) {
+  for (const e of game.entities) {
+    if (e.dead || e.kind === "fog") continue;
+    if (Math.abs(e.spawnDist - dist) < 18 && Math.abs(e.cx - x) < 12) return true;
+  }
+  return false;
+}
+
+function makeHazard(game, kind, dist, p, hw, hh, side, alongK) {
+  const baseAmp = (1.6 + game.rng() * 4.2) * p.amp;
+  const freq = 0.02 + game.rng() * 0.035;
+  const phase = game.rng() * Math.PI * 2;
+  const amps = [baseAmp, baseAmp * 0.45, 0];
+  for (const amp of amps) {
+    const placed = tryPlace(game, {
+      spawnDist: dist,
+      dSpawn: game.dist,
+      alongK,
+      freq: amp === 0 ? 0 : freq,
+      phase,
+      amp,
+      hw,
+      hh,
+      side,
+    });
+    if (!placed) continue;
+    return {
+      kind,
+      spawnDist: dist,
+      dSpawn: game.dist,
+      alongK,
+      cx: placed.cx,
+      amp,
+      freq: amp === 0 ? 0 : freq,
+      phase,
+      hw,
+      hh,
+      hidden: false,
+      dead: false,
+      near: false,
+      smashed: false,
+    };
+  }
+  return null;
+}
+
+function spawnMinePattern(game, dist, p) {
+  const roll = game.rng();
+  const hiddenChance = p.hidden;
+  const place = (d, side) => {
+    const e = makeHazard(game, "mine", d, p, MINE_R, MINE_R, side, 0);
+    if (!e) return;
+    e.hidden = game.rng() < hiddenChance;
+    game.entities.push(e);
+  };
+  if (roll < 0.42) {
+    place(dist, game.rng() < 0.5 ? -1 : 1);
+  } else if (roll < 0.72) {
+    place(dist, -1);
+    place(dist, 1);
+  } else {
+    const side = game.rng() < 0.5 ? -1 : 1;
+    place(dist, side);
+    place(dist + 28, -side);
+  }
+}
+
+function spawnPatrol(game, dist, p) {
+  const oncoming = game.rng() < Math.min(0.55, 0.22 + p.t * 0.4);
+  const alongK = oncoming ? -(0.16 + game.rng() * 0.2) : 0;
+  const side = game.rng() < 0.5 ? -1 : 1;
+  const e = makeHazard(game, "patrol", dist, p, PATROL_HW, PATROL_HH, side, alongK);
+  if (!e) return;
+  e.oncoming = oncoming;
+  game.entities.push(e);
+}
+
+function spawnPickup(game, dist) {
+  const c = sampleAt(game, dist).center;
+  if (occupied(game, dist, c)) return;
+  const water = sampleAt(game, dist);
+  if (c - 6 < water.left || c + 6 > water.right) return;
+  const kind = game.pickupFlip++ % 2 === 0 ? "sonar" : "shield";
+  game.entities.push({
+    kind,
+    spawnDist: dist,
+    dSpawn: game.dist,
+    alongK: 0,
+    cx: c,
+    amp: 0,
+    freq: 0,
+    phase: 0,
+    hw: 6,
+    hh: 6,
+    hidden: false,
+    dead: false,
+    near: false,
+    smashed: false,
+  });
+}
+
+function spawnFog(game, dist, p) {
+  for (const e of game.entities) {
+    if (e.kind === "fog" && dist < e.spawnDist + e.len + 80) return;
+  }
+  game.entities.push({
+    kind: "fog",
+    spawnDist: dist,
+    dSpawn: game.dist,
+    alongK: 0,
+    len: 100 + game.rng() * 70 + p.t * 30,
+    cx: 0,
+    amp: 0,
+    freq: 0,
+    phase: 0,
+    hw: 0,
+    hh: 0,
+    dead: false,
+  });
+}
+
+function popup(game, label, x, y, color) {
+  if (game.mode !== "play") return;
+  if (game.popups.length > 10) game.popups.shift();
+  game.popups.push({
+    text: label,
+    x: clamp(x, 8, W - 8),
+    y: Math.max(20, y),
+    life: 0.85,
+    max: 0.85,
+    color,
+  });
+}
+
+function boom(game, x, y, big) {
+  const colors = ["#ffe6a8", "#ff7a3c", "#fff4d2", "#c84828"];
+  const n = big ? 26 : 12;
+  const sp = big ? 78 : 48;
+  for (let i = 0; i < n; i++) {
+    const a = game.fx() * Math.PI * 2;
+    const v = sp * (0.35 + game.fx());
+    game.particles.push({
+      x,
+      y,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v,
+      life: 0.28 + game.fx() * 0.4,
+      max: 0.7,
+      color: colors[(game.fx() * colors.length) | 0],
+      s: game.fx() < 0.22 ? 2 : 1,
+      grav: 0,
+    });
+  }
+  if (game.particles.length > 170) game.particles.splice(0, game.particles.length - 170);
+}
+
+function wake(game, x, y, color, n) {
+  if (game.particles.length > 150) return;
+  for (let i = 0; i < n; i++) {
+    game.particles.push({
+      x: x + (game.fx() * 6 - 3),
+      y,
+      vx: (game.fx() * 2 - 1) * 8,
+      vy: 16 + game.fx() * 22,
+      life: 0.35 + game.fx() * 0.35,
+      max: 0.7,
+      color,
+      s: 1,
+      grav: 0,
+      wake: true,
+    });
+  }
+}
+
+function hurt(game, kind, extra) {
+  if (game.mode !== "play") return false;
+  if (game.tanker.inv > 0) return false;
+  game.hitInfo = { kind, time: game.time, dist: game.dist, x: game.tanker.x, zone: game.zone, ...extra };
+  if (game.shield) {
+    game.shield = false;
+    game.tanker.inv = 0.65;
+    game.shake = Math.max(game.shake, 2.4);
+    game.flash = Math.max(game.flash, 0.28);
+    game.events.push("break");
+    boom(game, game.tanker.x, TANKER_Y, false);
+    return true;
+  }
+  game.tanker.hull -= 1;
+  game.stats.hits += 1;
+  game.tanker.inv = 1.45;
+  game.shake = Math.max(game.shake, 5);
+  game.flash = Math.max(game.flash, 0.5);
+  game.events.push("hit");
+  boom(game, game.tanker.x, TANKER_Y, false);
+  if (game.tanker.hull <= 0) {
+    game.mode = "dead";
+    game.shake = 7;
+    game.flash = 0.7;
+    game.events.push("die");
+    boom(game, game.tanker.x, TANKER_Y, true);
+    boom(game, game.tanker.x - 6, TANKER_Y + 4, true);
+  }
+  return true;
+}
+
+function smash(game, e, scored) {
+  if (e.dead || e.kind === "fog") return;
+  e.dead = true;
+  const p = posOf(game, e);
+  const y = screenY(game, p.dist);
+  boom(game, p.x, y, e.kind === "patrol");
+  if (scored && e.kind === "mine") {
+    game.score += 50;
+    game.stats.clears += 1;
+    popup(game, "+50", p.x, y - 8, "#ffe08a");
+    game.events.push("explode");
+  }
+}
+
+function resolveCoast(game) {
+  const span = sweptWater(game, game.dist);
+  const x = game.tanker.x;
+  if (x - TANKER_HALF_W < span.left) {
+    game.tanker.x = span.left + TANKER_HALF_W + 1;
+    hurt(game, "rock", { spanL: span.left, spanR: span.right });
+  } else if (x + TANKER_HALF_W > span.right) {
+    game.tanker.x = span.right - TANKER_HALF_W - 1;
+    hurt(game, "rock", { spanL: span.left, spanR: span.right });
+  }
+}
+
+function updateEscort(game, dt) {
+  const lead = game.dist + ESCORT_LEAD;
+  let best = null;
+  let bestScore = Infinity;
+  for (const e of game.entities) {
+    if (e.kind !== "mine" || e.dead) continue;
+    const p = posOf(game, e);
+    const ahead = p.dist - lead;
+    if (ahead < 8 || ahead > 108) continue;
+    const dx = Math.abs(p.x - game.tanker.x);
+    if (dx > 52) continue;
+    const s = ahead + dx * 0.65;
+    if (s < bestScore) {
+      bestScore = s;
+      best = e;
+    }
+  }
+  let desired = game.tanker.x + Math.sin(game.time * 1.3) * 4;
+  if (best) {
+    const bx = posOf(game, best).x;
+    desired = game.tanker.x + clamp(bx - game.tanker.x, -16, 16);
+  }
+  const water = sampleAt(game, lead);
+  desired = clamp(desired, water.left + 8, water.right - 8);
+  const k = 1 - Math.exp(-dt * 7);
+  game.escort.x += (desired - game.escort.x) * k;
+  game.escort.cd -= dt;
+  game.escort.flash = Math.max(0, game.escort.flash - dt);
+  if (best && game.escort.cd <= 0) {
+    const bx = posOf(game, best).x;
+    if (Math.abs(bx - game.escort.x) < 26) {
+      game.shots.push({
+        x: game.escort.x,
+        dist: lead + 8,
+        mine: best,
+        age: 0,
+      });
+      game.escort.cd = 0.34;
+      game.escort.flash = 0.08;
+      game.events.push("shot");
+    }
+  }
+}
+
+function updateShots(game, dt) {
+  const keep = [];
+  for (const s of game.shots) {
+    s.age += dt;
+    s.dist += 220 * dt;
+    if (s.mine && !s.mine.dead) {
+      const p = posOf(game, s.mine);
+      s.x += clamp(p.x - s.x, -170 * dt, 170 * dt);
+      if (Math.abs(s.dist - p.dist) < 9 && Math.abs(s.x - p.x) < 8) {
+        smash(game, s.mine, true);
+        continue;
+      }
+    }
+    if (s.age > 1.15) continue;
+    if (s.dist > game.dist + TANKER_Y + 40) continue;
+    keep.push(s);
+  }
+  game.shots = keep;
+}
+
+function updateHazards(game) {
+  for (const e of game.entities) {
+    if (e.dead || e.kind === "fog") continue;
+    if (e.kind !== "mine" && e.kind !== "patrol") continue;
+    const p = posOf(game, e);
+    const yOverlap = Math.abs(p.dist - game.dist) <= TANKER_HALF_H + e.hh;
+    if (!yOverlap) continue;
+    const dx = Math.abs(p.x - game.tanker.x);
+    const hit = TANKER_HALF_W + e.hw;
+    if (dx < hit) {
+      if (!e.smashed) {
+        e.smashed = true;
+        hurt(game, e.kind, { hx: p.x, hd: p.dist, dx });
+        smash(game, e, false);
+      }
+    } else if (!e.near && dx < hit + NEAR) {
+      e.near = true;
+      if (game.mode === "play") {
+        game.score += 100;
+        game.stats.nears += 1;
+        popup(game, "+100", p.x, screenY(game, p.dist) - 6, "#ffd86a");
+        game.events.push("near");
+      }
+    }
+  }
+}
+
+function updatePickups(game) {
+  for (const e of game.entities) {
+    if (e.dead) continue;
+    if (e.kind !== "sonar" && e.kind !== "shield") continue;
+    const p = posOf(game, e);
+    if (Math.abs(p.dist - game.dist) > 14) continue;
+    if (Math.abs(p.x - game.tanker.x) > 14) continue;
+    e.dead = true;
+    const y = screenY(game, p.dist);
+    if (e.kind === "sonar") {
+      game.sonar = 5;
+      game.score += 25;
+      popup(game, "SONAR", p.x, y - 8, "#5dffe0");
+      game.events.push("sonar");
+    } else if (game.shield) {
+      game.score += 25;
+      popup(game, "+25", p.x, y - 8, "#8ee7ff");
+      game.events.push("shield");
+    } else {
+      game.shield = true;
+      game.score += 25;
+      popup(game, "SHIELD", p.x, y - 8, "#8ee7ff");
+      game.events.push("shield");
+    }
+    boom(game, p.x, y, false);
+  }
+}
+
+function cull(game) {
+  const keep = [];
+  for (const e of game.entities) {
+    if (e.dead) continue;
+    if (e.kind === "fog") {
+      if (e.spawnDist + e.len < game.dist - 40) continue;
+      keep.push(e);
+      continue;
+    }
+    const p = posOf(game, e);
+    if (p.dist < game.dist - 60) continue;
+    keep.push(e);
+  }
+  game.entities = keep;
+}
+
+function updateFx(game, dt) {
+  game.tanker.inv = Math.max(0, game.tanker.inv - dt);
+  game.sonar = Math.max(0, game.sonar - dt);
+  game.flash = Math.max(0, game.flash - dt * 1.8);
+  game.banner = Math.max(0, game.banner - dt);
+  game.lightning = Math.max(0, game.lightning - dt);
+  game.shake = Math.max(0, game.shake - dt * 9);
+  if (game.themeT < 1) game.themeT = Math.min(1, game.themeT + dt / 1.5);
+  for (const p of game.particles) {
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.life -= dt;
+  }
+  if (game.particles.length) game.particles = game.particles.filter((p) => p.life > 0);
+  for (const p of game.popups) {
+    p.y -= 20 * dt;
+    p.life -= dt;
+  }
+  if (game.popups.length) game.popups = game.popups.filter((p) => p.life > 0);
+}
+
+function advanceZone(game) {
+  game.zone += 1;
+  const z = game.zone;
+  const t = 1 - Math.exp(-z / 6);
+  game.targetSpeed = BASE_SPEED + (MAX_SPEED - BASE_SPEED) * t;
+  game.targetWidth = Math.max(MIN_W, START_W - z * 5);
+  game.themeFrom = game.themeTo;
+  game.themeTo = z % 4;
+  game.themeT = 0;
+  game.banner = 2;
+  game.bannerName = THEMES[z % 4].name;
+  game.events.push("zone");
+  game.flash = Math.max(game.flash, 0.18);
+}
+
+function step(game, dt, input) {
+  if (!(dt > 0)) return;
+  game.tick += 1;
+  game.time += dt;
+  updateFx(game, dt);
+  if (game.mode === "dead") return;
+  if (game.mode !== "play" && game.mode !== "attract") return;
+
+  boot(game);
+  game.zoneTimer -= dt;
+  if (game.zoneTimer <= 0) {
+    game.zoneTimer += ZONE_TIME;
+    advanceZone(game);
+  }
+  const accel = 1 - Math.exp(-dt * 0.45);
+  game.speed += (game.targetSpeed - game.speed) * accel;
+
+  const ds = game.speed * dt;
+  game.dist += ds;
+  if (game.mode === "play") game.score += ds;
+
+  const dx = input?.dx || 0;
+  const axis = input?.axis || 0;
+  game.tanker.x += dx + axis * KEY_SPEED * dt;
+  game.tanker.x = clamp(game.tanker.x, 2, W - 2);
+
+  generate(game);
+  resolveCoast(game);
+  updateEscort(game, dt);
+  updateShots(game, dt);
+  updateHazards(game);
+  updatePickups(game);
+  cull(game);
+
+  if ((game.tick & 1) === 0) {
+    const foam = THEMES[game.zone % 4].foam;
+    wake(game, game.tanker.x, TANKER_Y + 16, foam, 2);
+    wake(game, game.escort.x, TANKER_Y - ESCORT_LEAD + 8, foam, 1);
+  }
+  if (game.zone % 4 === 3 && game.lightning <= 0 && game.fx() < dt * 0.18) {
+    game.lightning = 0.1 + game.fx() * 0.06;
+  }
+}
+
+function autopilot(game, dt, lateral = COMFORT_LATERAL) {
+  const c = sampleAt(game, game.dist).center;
+  const dx = clamp(c - game.tanker.x, -lateral * dt, lateral * dt);
+  return { dx, axis: 0 };
+}
+
+/* render.js */
+/** Pixel renderer for the 180×320 buffer. Nearest-neighbour scale happens at blit time. */
+
+
+
+
+
+
+function round(n) {
+  return Math.round(n);
+}
+
+function ring(ctx, x, y, r, color, alpha, squash = 0.7) {
+  if (alpha <= 0.02) return;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = color;
+  const steps = Math.max(8, Math.floor(r * 1.15));
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    ctx.fillRect(round(x + Math.cos(a) * r), round(y + Math.sin(a) * r * squash), 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawTanker(ctx, x, y, th, blink) {
+  if (blink) return;
+  const px = round(x);
+  const py = round(y);
+  ctx.fillStyle = "#050608";
+  ctx.fillRect(px - 8, py - 16, 16, 33);
+  ctx.fillRect(px - 5, py - 19, 10, 4);
+  ctx.fillRect(px - 2, py - 21, 4, 2);
+
+  ctx.fillStyle = th.hullDark;
+  ctx.fillRect(px - 7, py - 15, 14, 31);
+  ctx.fillStyle = th.hull;
+  ctx.fillRect(px - 6, py - 17, 12, 31);
+  ctx.fillRect(px - 4, py - 19, 8, 3);
+  ctx.fillRect(px - 2, py - 20, 4, 2);
+
+  ctx.fillStyle = th.deck;
+  ctx.fillRect(px - 3, py - 13, 6, 22);
+  ctx.fillStyle = th.hullDark;
+  ctx.fillRect(px - 1, py - 11, 2, 16);
+
+  ctx.fillStyle = th.trim;
+  ctx.fillRect(px - 3, py - 8, 6, 3);
+  ctx.fillRect(px - 3, py - 2, 6, 3);
+  ctx.fillRect(px - 3, py + 4, 6, 3);
+
+  ctx.fillStyle = th.hullDark;
+  ctx.fillRect(px - 5, py + 8, 10, 6);
+  ctx.fillStyle = th.night > 0.5 ? th.brass : "#d5e4ea";
+  ctx.fillRect(px - 3, py + 9, 2, 2);
+  ctx.fillRect(px + 1, py + 9, 2, 2);
+
+  ctx.fillStyle = th.hull;
+  ctx.fillRect(px - 5, py + 14, 10, 3);
+  ctx.fillStyle = th.brass;
+  ctx.fillRect(px - 1, py + 15, 2, 2);
+}
+
+function drawEscort(ctx, x, y, th, flash) {
+  const px = round(x);
+  const py = round(y);
+  ctx.fillStyle = "#050608";
+  ctx.fillRect(px - 5, py - 8, 10, 18);
+  ctx.fillRect(px - 3, py - 12, 6, 4);
+  ctx.fillRect(px - 1, py - 14, 2, 2);
+  ctx.fillStyle = th.escort;
+  ctx.fillRect(px - 4, py - 7, 8, 16);
+  ctx.fillRect(px - 2, py - 11, 4, 4);
+  ctx.fillRect(px - 1, py - 13, 2, 2);
+  ctx.fillStyle = th.escortDeck;
+  ctx.fillRect(px - 2, py - 4, 4, 8);
+  ctx.fillStyle = th.hullDark;
+  ctx.fillRect(px - 1, py - 16, 2, 4);
+  if (flash > 0) {
+    ctx.fillStyle = "#fff6d0";
+    ctx.fillRect(px - 2, py - 19, 4, 3);
+    ctx.fillRect(px - 1, py - 21, 2, 2);
+  }
+  ctx.fillStyle = th.brass;
+  ctx.fillRect(px - 1, py - 1, 2, 2);
+  if (th.night > 0.45) {
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = th.accent;
+    ctx.fillRect(px - 3, py - 3, 6, 1);
+    ctx.fillRect(px - 2, py - 4, 4, 1);
+    ctx.globalAlpha = 1;
+  }
+  ctx.fillStyle = th.foam;
+  ctx.globalAlpha = 0.85;
+  ctx.fillRect(px - 1, py + 9, 2, 4);
+  ctx.globalAlpha = 1;
+}
+
+function drawMine(ctx, x, y, th, hidden, sonar) {
+  const px = round(x);
+  const py = round(y);
+  const revealed = sonar && hidden;
+  ctx.save();
+  if (hidden && !sonar) ctx.globalAlpha = 0.42;
+  const body = revealed ? th.sonar : th.mine;
+  const hi = revealed ? "#f4ffff" : th.mineHi;
+  ctx.fillStyle = "rgba(0,0,0,0.45)";
+  ctx.fillRect(px - 2, py + 4, 5, 2);
+  ctx.fillStyle = body;
+  ctx.fillRect(px - 2, py - 3, 5, 7);
+  ctx.fillRect(px - 3, py - 2, 7, 5);
+  ctx.fillStyle = hi;
+  ctx.fillRect(px - 1, py - 2, 2, 2);
+  ctx.fillStyle = revealed ? th.sonar : "#070808";
+  ctx.fillRect(px, py - 5, 1, 2);
+  ctx.fillRect(px, py + 4, 1, 2);
+  ctx.fillRect(px - 5, py, 2, 1);
+  ctx.fillRect(px + 4, py, 2, 1);
+  ctx.restore();
+}
+
+function drawMineGhost(ctx, x, y, th) {
+  const px = round(x);
+  const py = round(y);
+  ctx.fillStyle = "#05060a";
+  ctx.fillRect(px - 4, py - 4, 9, 9);
+  ctx.fillRect(px, py - 6, 1, 2);
+  ctx.fillRect(px, py + 5, 1, 2);
+  ctx.fillRect(px - 6, py, 2, 1);
+  ctx.fillRect(px + 5, py, 2, 1);
+  ctx.fillStyle = th.warn;
+  ctx.fillRect(px - 3, py - 3, 7, 7);
+  ctx.fillRect(px - 1, py - 5, 3, 2);
+}
+
+function drawPatrol(ctx, x, y, th, oncoming) {
+  const px = round(x);
+  const py = round(y);
+  ctx.fillStyle = "#050608";
+  ctx.fillRect(px - 5, py - 11, 10, 22);
+  ctx.fillStyle = th.patrol;
+  ctx.fillRect(px - 4, py - 8, 8, 16);
+  const by = oncoming ? py + 8 : py - 12;
+  ctx.fillRect(px - 2, by, 4, 4);
+  ctx.fillRect(px - 1, by + (oncoming ? 3 : -2), 2, 2);
+  ctx.fillStyle = th.patrolDeck;
+  ctx.fillRect(px - 2, py - 3, 4, 7);
+  ctx.fillStyle = th.trim;
+  ctx.fillRect(px - 3, py + (oncoming ? 2 : -4), 6, 2);
+  ctx.fillStyle = "#f7f4ea";
+  ctx.fillRect(px - 1, py - 1, 2, 2);
+  ctx.fillStyle = th.foam;
+  ctx.globalAlpha = 0.85;
+  const wy = oncoming ? py - 14 : py + 11;
+  ctx.fillRect(px - 1, wy, 2, oncoming ? 3 : 5);
+  ctx.globalAlpha = 1;
+}
+
+function drawPatrolGhost(ctx, x, y, th) {
+  const px = round(x);
+  const py = round(y);
+  ctx.fillStyle = "#05060a";
+  ctx.fillRect(px - 6, py - 10, 12, 20);
+  ctx.fillStyle = th.warn;
+  ctx.fillRect(px - 4, py - 8, 8, 16);
+  ctx.fillRect(px - 2, py - 10, 4, 2);
+}
+
+function drawBuoy(ctx, x, y, th, time) {
+  const px = round(x);
+  const py = round(y + Math.sin(time * 3 + x) * 1);
+  ctx.fillStyle = "#050608";
+  ctx.fillRect(px - 4, py - 4, 8, 8);
+  ctx.fillStyle = th.sonar;
+  ctx.fillRect(px - 3, py - 3, 6, 6);
+  ctx.fillStyle = "#062822";
+  ctx.fillRect(px - 1, py - 1, 2, 2);
+  ctx.fillStyle = th.brass;
+  ctx.fillRect(px, py - 7, 1, 4);
+  ctx.fillRect(px - 1, py - 8, 3, 2);
+}
+
+function drawCrate(ctx, x, y, th, time) {
+  const px = round(x);
+  const py = round(y + Math.sin(time * 2.4 + x) * 1);
+  ctx.fillStyle = "#050608";
+  ctx.fillRect(px - 5, py - 5, 10, 10);
+  ctx.fillStyle = th.brass;
+  ctx.fillRect(px - 4, py - 4, 8, 8);
+  ctx.fillStyle = th.hullDark;
+  ctx.fillRect(px - 2, py - 2, 4, 4);
+  ctx.fillStyle = th.shield;
+  ctx.fillRect(px - 1, py - 3, 2, 6);
+  ctx.fillRect(px - 3, py - 1, 6, 2);
+}
+
+function drawShield(ctx, x, y, th, time) {
+  const n = 16;
+  for (let i = 0; i < n; i++) {
+    const a = time * 2.2 + (i / n) * Math.PI * 2;
+    const px = round(x + Math.cos(a) * 18);
+    const py = round(y + Math.sin(a) * 20);
+    ctx.fillStyle = i % 2 ? "#f4fbff" : th.shield;
+    ctx.fillRect(px, py, 2, 2);
+  }
+}
+
+function paintRock(ctx, x0, x1, sy, dist, th) {
+  const span = x1 - x0;
+  if (span <= 0) return;
+  const colors = [th.rock0, th.rock0, th.rock1, th.rock1, th.rock2];
+  const d = Math.floor(dist);
+  let x = x0;
+  while (x < x1) {
+    const h = hash(d * 19 + x * 7);
+    const w = Math.min(3 + (h % 4), x1 - x);
+    ctx.fillStyle = colors[h % colors.length];
+    ctx.fillRect(x, sy, w, 2);
+    x += w;
+  }
+}
+
+function drawWater(ctx, game, th) {
+  for (let sy = 0; sy < H; sy += 2) {
+    const dist = game.dist + (TANKER_Y - sy);
+    const s = sampleAt(game, dist);
+    const L = round(s.left);
+    const R = round(s.right);
+    const span = Math.max(0, R - L);
+    const mid = (L + R) >> 1;
+
+    if (span > 0) {
+      ctx.fillStyle = th.water0;
+      ctx.fillRect(L, sy, span, 2);
+      if (span > 18) {
+        const deep = Math.max(12, Math.min(34, (span * 0.34) | 0));
+        ctx.fillStyle = th.water1;
+        ctx.globalAlpha = 0.55;
+        ctx.fillRect(mid - (deep >> 1), sy, deep, 2);
+        ctx.fillStyle = th.water2;
+        ctx.globalAlpha = 0.4;
+        const core = Math.max(6, deep >> 1);
+        ctx.fillRect(mid - (core >> 1), sy, core, 2);
+        ctx.globalAlpha = 1;
+      }
+      const crest = Math.floor(dist * 0.5 + game.time * 22);
+      if (crest % 17 === 0 && span > 16) {
+        ctx.fillStyle = th.water1;
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(L + 2, sy, span - 4, 1);
+        ctx.globalAlpha = 1;
+      }
+      if (th.storm > 0.4) {
+        const wave = Math.sin(dist * 0.2 + game.time * 5);
+        if (wave > 0.72 && span > 20) {
+          ctx.fillStyle = th.foam;
+          ctx.globalAlpha = 0.22 + th.storm * 0.15;
+          ctx.fillRect(L + 5, sy, span - 10, 1);
+          ctx.globalAlpha = 1;
+        }
+      }
+      const glint = hash(Math.floor(dist + game.time * 10) * 13 + sy);
+      if (glint % 11 === 0 && span > 14) {
+        ctx.fillStyle = th.foam;
+        ctx.globalAlpha = th.night > 0.45 ? 0.55 : 0.32;
+        ctx.fillRect(L + 3 + (glint % Math.max(1, span - 8)), sy, 2, 1);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    paintRock(ctx, 0, L, sy, dist, th);
+    paintRock(ctx, R, W, sy, dist + 19, th);
+
+    ctx.fillStyle = th.rock2;
+    ctx.fillRect(Math.max(0, L - 2), sy, 2, 2);
+    ctx.fillRect(Math.min(W - 2, R), sy, 2, 2);
+    ctx.fillStyle = th.foam;
+    ctx.globalAlpha = 0.9;
+    ctx.fillRect(L, sy, 1, 2);
+    ctx.fillRect(Math.max(L, R - 1), sy, 1, 2);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawFogVeil(ctx, game, th) {
+  let prev = 0;
+  for (let sy = 0; sy < H; sy += 2) {
+    const dist = game.dist + (TANKER_Y - sy);
+    const f = fogAt(game, dist);
+    if (f > 0.04) {
+      const s = sampleAt(game, dist);
+      const L = round(s.left);
+      const R = round(s.right);
+      ctx.globalAlpha = 0.28 * f;
+      ctx.fillStyle = th.fog;
+      if (R > L) ctx.fillRect(L, sy, R - L, 2);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = th.foam;
+      ctx.fillRect(L - 1, sy, 2, 2);
+      ctx.fillRect(R - 1, sy, 2, 2);
+    }
+    if (prev < 0.15 && f >= 0.15) {
+      ctx.fillStyle = th.foam;
+      ctx.globalAlpha = 0.85;
+      const s = sampleAt(game, dist);
+      ctx.fillRect(round(s.left), sy, Math.max(0, round(s.right) - round(s.left)), 1);
+      ctx.globalAlpha = 1;
+    }
+    prev = f;
+  }
+}
+
+function drawParticles(ctx, game, wakes) {
+  for (const p of game.particles) {
+    if (Boolean(p.wake) !== wakes) continue;
+    ctx.globalAlpha = Math.max(0, Math.min(1, p.life / p.max));
+    ctx.fillStyle = p.color;
+    ctx.fillRect(round(p.x), round(p.y), p.s, p.s);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawWarnings(ctx, game, th) {
+  const blink = Math.floor(game.time * 7) % 2 === 0;
+  if (!blink) return;
+  for (const e of game.entities) {
+    if (e.kind !== "patrol" || e.dead) continue;
+    const p = posOf(game, e);
+    const sy = screenY(game, p.dist);
+    if (sy >= 18) continue;
+    const x = round(Math.max(6, Math.min(W - 10, p.x)));
+    ctx.fillStyle = th.warn;
+    ctx.fillRect(x, 18, 3, 2);
+    ctx.fillRect(x + 1, 20, 1, 2);
+    const edge = p.x < W / 2 ? 3 : W - 8;
+    ctx.fillRect(edge, 18, 5, 2);
+    ctx.fillRect(edge + 1, 20, 3, 2);
+    ctx.fillRect(edge + 2, 22, 1, 2);
+  }
+}
+
+function drawRain(ctx, game, th) {
+  if (th.storm < 0.35) return;
+  ctx.fillStyle = th.foam;
+  ctx.globalAlpha = 0.35 + th.storm * 0.4;
+  const t = game.time * 140;
+  for (let i = 0; i < 64; i++) {
+    const x = hash(i * 17) % W;
+    const y = (hash(i * 91) + t * (0.7 + (i % 5) * 0.08)) % (H + 8);
+    ctx.fillRect(x, y, 1, 3);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawBolt(ctx, game) {
+  if (game.lightning <= 0.02) return;
+  ctx.globalAlpha = Math.min(0.55, game.lightning * 2.2);
+  ctx.fillStyle = "#eef6ff";
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#ffffff";
+  let x = 30 + (hash(game.tick) % (W - 60));
+  let y = 0;
+  for (let i = 0; i < 8; i++) {
+    const h = 10 + (hash(game.tick + i * 13) % 18);
+    ctx.fillRect(x, y, 2, h);
+    x += (hash(game.tick + i) % 2 === 0 ? -8 : 8);
+    x = Math.max(8, Math.min(W - 10, x));
+    y += h - 2;
+    if (y > 90) break;
+  }
+}
+
+function drawGulls(ctx, game, th) {
+  if (th.gull < 0.4) return;
+  ctx.fillStyle = th.foam;
+  for (let i = 0; i < 3; i++) {
+    const x = round(((game.time * (18 + i * 6) + i * 70) % (W + 24)) - 12);
+    const y = 36 + i * 16 + Math.sin(game.time * 2 + i) * 2;
+    const wing = Math.floor(game.time * 6 + i) % 2;
+    ctx.fillRect(x, y, 2, 1);
+    ctx.fillRect(x - 2, y - wing, 2, 1);
+    ctx.fillRect(x + 2, y - wing, 2, 1);
+  }
+}
+
+function drawDust(ctx, game, th) {
+  if (th.dust < 0.4) return;
+  ctx.fillStyle = th.rock2;
+  ctx.globalAlpha = 0.35;
+  for (let i = 0; i < 18; i++) {
+    const x = (hash(i * 29) + game.time * 12) % W;
+    const y = 24 + (hash(i * 11) % 70);
+    ctx.fillRect(x, y, 2, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawHud(ctx, game, th) {
+  const score = String(Math.floor(game.score));
+  textShadow(ctx, score, 3, 3, th.hud, 1);
+
+  const cd = String(Math.ceil(Math.max(0, game.zoneTimer)));
+  const cdColor = game.zoneTimer <= 5 ? th.bad : th.accent;
+  const cdw = textWidth(cd, 1);
+  textShadow(ctx, cd, W - 12 - cdw, 3, cdColor, 1);
+  const next = THEMES[(game.zone + 1) % 4];
+  ctx.fillStyle = next.rock2;
+  ctx.fillRect(W - 8, 3, 4, 5);
+  ctx.fillStyle = "#050608";
+  ctx.fillRect(W - 9, 2, 6, 7);
+  ctx.fillStyle = next.accent;
+  ctx.fillRect(W - 8, 3, 4, 5);
+
+  for (let i = 0; i < 3; i++) {
+    const on = i < game.tanker.hull;
+    ctx.fillStyle = "#050608";
+    ctx.fillRect(2 + i * 8, 11, 6, 5);
+    ctx.fillStyle = on ? (game.tanker.hull === 1 ? th.bad : th.trim) : "#2a2420";
+    ctx.fillRect(3 + i * 8, 12, 4, 3);
+  }
+  const dist = formatMeters(metersOf(game.dist));
+  const dw = textWidth(dist, 1);
+  textShadow(ctx, dist, W - 4 - dw, 12, th.hud, 1);
+
+  let ix = 4;
+  const iy = H - 10;
+  if (game.sonar > 0) {
+    ctx.fillStyle = th.sonar;
+    ctx.fillRect(ix, iy, 5, 5);
+    ctx.fillStyle = "#062822";
+    ctx.fillRect(ix + 2, iy + 2, 1, 1);
+    text(ctx, String(Math.ceil(game.sonar)), ix + 7, iy, th.sonar, 1);
+    ix += 22;
+  }
+  if (game.shield) {
+    ctx.fillStyle = th.shield;
+    ctx.fillRect(ix, iy, 5, 5);
+    ctx.fillStyle = "#f4fbff";
+    ctx.fillRect(ix + 2, iy - 1, 1, 7);
+    ctx.fillRect(ix - 1, iy + 2, 7, 1);
+  }
+}
+
+function bannerAlpha(b) {
+  if (b <= 0) return 0;
+  const fin = Math.min(1, (2 - b) / 0.25);
+  const fout = Math.min(1, b / 0.4);
+  return Math.max(0, Math.min(fin, fout));
+}
+
+function drawBanner(ctx, game, th) {
+  const a = bannerAlpha(game.banner);
+  if (a <= 0) return;
+  const name = game.bannerName || "";
+  const scale = 2;
+  const tw = textWidth(name, scale);
+  const x = Math.round((W - tw) / 2);
+  ctx.globalAlpha = a * 0.72;
+  ctx.fillStyle = "#05080c";
+  ctx.fillRect(x - 6, 24, tw + 12, 16);
+  ctx.globalAlpha = a;
+  textShadow(ctx, name, x, 27, th.accent, scale);
+  ctx.globalAlpha = 1;
+}
+
+function drawPopups(ctx, game) {
+  for (const p of game.popups) {
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    const tw = textWidth(p.text, 1);
+    textShadow(ctx, p.text, round(p.x - tw / 2), round(p.y), p.color, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawTitle(ctx, game, ui, th) {
+  ctx.fillStyle = "rgba(4,8,12,0.42)";
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(5,10,14,0.78)";
+  ctx.fillRect(10, 78, W - 20, 128);
+  ctx.fillStyle = th.accent;
+  ctx.fillRect(28, 136, W - 56, 1);
+
+  centerText(ctx, "VESPER", 90, th.hud, 3);
+  centerText(ctx, "STRAIT", 112, th.accent, 3);
+  centerText(ctx, "DRAG TO STEER", 148, th.hud, 1);
+  const pulse = Math.floor(game.time * 2) % 2 === 0;
+  centerText(ctx, "TAP TO BEGIN", 166, pulse ? th.accent : th.foam, 1);
+  if (ui.best > 0) {
+    centerText(ctx, "BEST " + ui.best, 186, th.foam, 1);
+  }
+}
+
+function drawOver(ctx, game, ui, th) {
+  ctx.fillStyle = "rgba(5,7,10,0.78)";
+  ctx.fillRect(0, 0, W, H);
+  centerText(ctx, "HULL LOST", 46, th.bad, 2);
+  centerText(ctx, String(Math.floor(game.score)), 74, th.hud, 2);
+  centerText(ctx, formatMeters(metersOf(game.dist)), 98, th.accent, 1);
+
+  const board = ui.board;
+  let y = 118;
+  if (board && board.rank === 0) {
+    centerText(ctx, "NEW BEST", y, th.accent, 1);
+    y += 14;
+  } else if (board && board.rank > 0) {
+    centerText(ctx, "RANK " + (board.rank + 1), y, th.accent, 1);
+    y += 14;
+  }
+  centerText(ctx, "TOP RUNS", y, th.foam, 1);
+  y += 12;
+  const top = board?.top || [];
+  if (!top.length) {
+    centerText(ctx, "NONE YET", y, th.hud, 1);
+  } else {
+    for (let i = 0; i < top.length; i++) {
+      const row = top[i];
+      const col = board && board.rank === i ? th.accent : th.hud;
+      const line = i + 1 + " " + row.score + " " + formatMeters(row.meters);
+      centerText(ctx, line, y, col, 1);
+      y += 11;
+    }
+  }
+  const pulse = Math.floor(game.time * 2) % 2 === 0;
+  centerText(ctx, "TAP TO RETRY", 268, pulse ? th.accent : th.foam, 1);
+}
+
+function drawVignette(ctx, game) {
+  if (game.mode === "play" && game.tanker.hull === 1) {
+    ctx.fillStyle = "rgba(140,24,16,0.28)";
+    ctx.fillRect(0, H - 28, W, 28);
+    ctx.fillRect(0, 0, W, 10);
+  }
+}
+
+function render(ctx, game, ui) {
+  const th = themeAt(game);
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = th.rock0;
+  ctx.fillRect(0, 0, W, H);
+
+  drawWater(ctx, game, th);
+  drawParticles(ctx, game, true);
+
+  const sonarOn = game.sonar > 0;
+  for (const e of game.entities) {
+    if (e.dead) continue;
+    if (e.kind === "fog") continue;
+    const p = posOf(game, e);
+    const y = screenY(game, p.dist);
+    if (y < -20 || y > H + 20) continue;
+    const inFog = fogAt(game, p.dist) > 0.45;
+    if (e.kind === "mine") {
+      if (inFog) drawMineGhost(ctx, p.x, y, th);
+      else drawMine(ctx, p.x, y, th, e.hidden, sonarOn);
+    } else if (e.kind === "patrol") {
+      if (inFog) drawPatrolGhost(ctx, p.x, y, th);
+      else drawPatrol(ctx, p.x, y, th, e.oncoming);
+    } else if (e.kind === "sonar") drawBuoy(ctx, p.x, y, th, game.time);
+    else if (e.kind === "shield") drawCrate(ctx, p.x, y, th, game.time);
+  }
+
+  drawFogVeil(ctx, game, th);
+
+  for (const e of game.entities) {
+    if (e.dead || (e.kind !== "sonar" && e.kind !== "shield")) continue;
+    const p = posOf(game, e);
+    if (fogAt(game, p.dist) < 0.35) continue;
+    const y = screenY(game, p.dist);
+    if (y < -20 || y > H + 20) continue;
+    if (e.kind === "sonar") drawBuoy(ctx, p.x, y, th, game.time);
+    else drawCrate(ctx, p.x, y, th, game.time);
+  }
+
+  for (const e of game.entities) {
+    if (e.dead || (e.kind !== "mine" && e.kind !== "patrol")) continue;
+    const p = posOf(game, e);
+    if (fogAt(game, p.dist) <= 0.45) continue;
+    const y = screenY(game, p.dist);
+    if (y < -20 || y > H + 20) continue;
+    if (e.kind === "mine") drawMineGhost(ctx, p.x, y, th);
+    else drawPatrolGhost(ctx, p.x, y, th);
+  }
+
+  const blink = game.tanker.inv > 0 && Math.floor(game.time * 16) % 2 === 0;
+  drawEscort(ctx, game.escort.x, TANKER_Y - ESCORT_LEAD, th, game.escort.flash);
+  if (game.shield && game.mode !== "dead") drawShield(ctx, game.tanker.x, TANKER_Y, th, game.time);
+  drawTanker(ctx, game.tanker.x, TANKER_Y, th, game.mode === "play" && blink);
+
+  for (const s of game.shots) {
+    const y = screenY(game, s.dist);
+    ctx.fillStyle = "#fff6d0";
+    ctx.fillRect(round(s.x) - 1, round(y) - 3, 2, 5);
+    ctx.fillStyle = th.brass;
+    ctx.fillRect(round(s.x), round(y) - 1, 1, 2);
+  }
+
+  if (sonarOn) {
+    const cyc = (game.time * 0.85) % 1;
+    ring(ctx, game.tanker.x, TANKER_Y, 10 + cyc * 40, th.sonar, (1 - cyc) * 0.9, 0.72);
+  }
+
+  drawParticles(ctx, game, false);
+  drawGulls(ctx, game, th);
+  drawDust(ctx, game, th);
+  drawRain(ctx, game, th);
+  if (!ui.reduce) drawBolt(ctx, game);
+
+  if (game.mode === "play") {
+    drawWarnings(ctx, game, th);
+    if (game.flash > 0 && !ui.reduce) {
+      ctx.globalAlpha = Math.min(0.4, game.flash);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+    drawVignette(ctx, game);
+    drawHud(ctx, game, th);
+    drawPopups(ctx, game);
+    drawBanner(ctx, game, th);
+  } else if (game.mode === "attract") {
+    drawTitle(ctx, game, ui, th);
+  } else if (game.mode === "dead") {
+    if (game.flash > 0) {
+      ctx.globalAlpha = Math.min(0.35, game.flash) * (ui.reduce ? 0.3 : 1);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+    drawOver(ctx, game, ui, th);
+  }
+
+  return th;
+}
+
+function backdrop(game) {
+  return themeAt(game).rock0;
+}
+
+/* audio.js */
+/** Procedural soundtrack and SFX. Nothing loads; audio starts on the first gesture. */
+
+const ZONES = [
+  {
+    bpm: 84,
+    root: 50,
+    scale: [0, 2, 3, 5, 7, 9, 10],
+    bass: [0, 0, 3, 5, 7, 5, 3, 0],
+    arp: [0, 2, 4, 7, 4, 2, 3, 0],
+    bassWave: "sine",
+    arpWave: "triangle",
+    pad: 0.04,
+    hat: 0.012,
+    cut: 1500,
+  },
+  {
+    bpm: 76,
+    root: 52,
+    scale: [0, 1, 3, 5, 7, 8, 10],
+    bass: [0, 0, 0, 1, 5, 3, 1, 0],
+    arp: [0, 1, 4, 7, 8, 4, 1, 0],
+    bassWave: "triangle",
+    arpWave: "sine",
+    pad: 0.045,
+    hat: 0.01,
+    cut: 980,
+  },
+  {
+    bpm: 94,
+    root: 45,
+    scale: [0, 3, 5, 7, 10],
+    bass: [0, 0, 7, 3, 0, 10, 7, 5],
+    arp: [0, 2, 4, 7, 9, 7, 4, 2],
+    bassWave: "sine",
+    arpWave: "triangle",
+    pad: 0.038,
+    hat: 0.014,
+    cut: 1700,
+  },
+  {
+    bpm: 110,
+    root: 48,
+    scale: [0, 2, 3, 5, 7, 8, 10],
+    bass: [0, -2, 0, 3, 5, 3, 0, -2],
+    arp: [0, 2, 3, 5, 7, 5, 3, 2],
+    bassWave: "square",
+    arpWave: "square",
+    pad: 0.03,
+    hat: 0.028,
+    cut: 720,
+  },
+];
+
+function midi(m) {
+  return 440 * Math.pow(2, (m - 69) / 12);
+}
+
+function degree(scale, step) {
+  const n = scale.length;
+  const o = Math.floor(step / n);
+  const i = ((step % n) + n) % n;
+  return scale[i] + o * 12;
+}
+
+function createAudio() {
+  let ctx = null;
+  let master = null;
+  let music = null;
+  let sfx = null;
+  let noiseBuf = null;
+  let timer = null;
+  let muted = false;
+  let zone = 0;
+  let nextNote = 0;
+  let stepIndex = 0;
+  let started = false;
+
+  try {
+    muted = localStorage.getItem("vesper-strait-mute") === "1";
+  } catch {
+    muted = false;
+  }
+
+  function ensure() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 18;
+    comp.ratio.value = 3.2;
+    comp.attack.value = 0.008;
+    comp.release.value = 0.22;
+    master = ctx.createGain();
+    master.gain.value = 0;
+    music = ctx.createGain();
+    music.gain.value = 0.62;
+    sfx = ctx.createGain();
+    sfx.gain.value = 0.85;
+    music.connect(comp);
+    sfx.connect(comp);
+    comp.connect(master);
+    master.connect(ctx.destination);
+    const len = ctx.sampleRate;
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  }
+
+  function applyMute(ramp) {
+    if (!master || !ctx) return;
+    const now = ctx.currentTime;
+    const target = muted ? 0 : 0.72;
+    master.gain.cancelScheduledValues(now);
+    if (ramp) {
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.exponentialRampToValueAtTime(Math.max(0.0001, target || 0.0001), now + 0.35);
+      if (muted) master.gain.setValueAtTime(0, now);
+    } else {
+      master.gain.setValueAtTime(target, now);
+    }
+  }
+
+  function tone(freq, dur, type, gain, dest, opts = {}) {
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(opts.cut || 2200, t);
+    if (opts.cutTo) f.frequency.exponentialRampToValueAtTime(Math.max(60, opts.cutTo), t + dur);
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(30, freq), t);
+    if (opts.freqTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, opts.freqTo), t + dur * 0.92);
+    const peak = Math.max(0.0002, gain);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + (opts.atk || 0.008));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.03, dur));
+    o.connect(f);
+    f.connect(g);
+    g.connect(dest || sfx);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  }
+
+  function noise(dur, gain, cutoff) {
+    if (!ctx || !noiseBuf) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuf;
+    src.loop = true;
+    const f = ctx.createBiquadFilter();
+    f.type = "lowpass";
+    f.frequency.setValueAtTime(cutoff, t);
+    f.frequency.exponentialRampToValueAtTime(160, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(Math.max(0.0001, gain), t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f);
+    f.connect(g);
+    g.connect(sfx);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+
+  function schedule() {
+    if (!ctx || !started) return;
+    if (nextNote < ctx.currentTime) nextNote = ctx.currentTime + 0.02;
+    const z = ZONES[zone % 4];
+    const eighth = 60 / z.bpm / 2;
+    const horizon = ctx.currentTime + 0.22;
+    while (nextNote < horizon) {
+      const i = stepIndex % 8;
+      const bar = Math.floor(stepIndex / 8);
+      if (i % 2 === 0) {
+        const semi = z.bass[(i / 2 + (bar % z.bass.length)) % z.bass.length];
+        tone(midi(z.root - 12 + semi), eighth * 1.7, z.bassWave, z.bassWave === "square" ? 0.055 : 0.11, music, {
+          cut: z.cut,
+          atk: 0.012,
+        });
+      }
+      const semi = degree(z.scale, z.arp[i % z.arp.length]);
+      tone(midi(z.root + 12 + semi), eighth * 0.42, z.arpWave, z.arpWave === "square" ? 0.028 : 0.045, music, {
+        cut: z.cut + 400,
+        atk: 0.004,
+      });
+      if (i === 0) {
+        for (const deg of [0, 2, 4]) {
+          const f = midi(z.root + degree(z.scale, deg));
+          tone(f, eighth * 8 * 0.92, "sine", z.pad, music, { atk: 0.08, cut: 900 });
+          tone(f * 1.004, eighth * 8 * 0.92, "sine", z.pad * 0.55, music, { atk: 0.1, cut: 900 });
+        }
+      }
+      if (i % 2 === 1) noise(0.03, z.hat, 5000);
+      nextNote += eighth;
+      stepIndex += 1;
+    }
+  }
+
+  function startScheduler() {
+    if (timer || !ctx) return;
+    nextNote = ctx.currentTime + 0.06;
+    schedule();
+    timer = setInterval(schedule, 90);
+  }
+
+  return {
+    get muted() {
+      return muted;
+    },
+    unlock() {
+      ensure();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume();
+      const first = !started;
+      started = true;
+      applyMute(first && !muted);
+      startScheduler();
+    },
+    toggle() {
+      muted = !muted;
+      try {
+        localStorage.setItem("vesper-strait-mute", muted ? "1" : "0");
+      } catch {
+        /* private mode */
+      }
+      if (ctx) applyMute(false);
+      return muted;
+    },
+    setZone(z) {
+      zone = ((z % 4) + 4) % 4;
+      if (!ctx || !music) return;
+      const now = ctx.currentTime;
+      music.gain.cancelScheduledValues(now);
+      music.gain.setValueAtTime(Math.max(0.0001, music.gain.value), now);
+      music.gain.linearRampToValueAtTime(0.2, now + 0.12);
+      music.gain.linearRampToValueAtTime(0.62, now + 0.55);
+    },
+    sfx(name) {
+      if (!ctx || muted || !started) return;
+      if (name === "shot") tone(1180, 0.07, "square", 0.05, sfx, { freqTo: 320, cut: 1800 });
+      else if (name === "explode") {
+        noise(0.26, 0.16, 1500);
+        tone(110, 0.28, "sine", 0.12, sfx, { freqTo: 48 });
+      } else if (name === "hit") {
+        noise(0.24, 0.22, 900);
+        tone(78, 0.32, "sine", 0.22, sfx, { freqTo: 34 });
+        const now = ctx.currentTime;
+        music.gain.cancelScheduledValues(now);
+        music.gain.setValueAtTime(0.2, now);
+        music.gain.linearRampToValueAtTime(0.62, now + 0.45);
+      } else if (name === "break") {
+        tone(720, 0.14, "sine", 0.08, sfx, { freqTo: 180 });
+        noise(0.12, 0.08, 2000);
+      } else if (name === "near") tone(880, 0.07, "square", 0.035, sfx, { freqTo: 1400, cut: 2400 });
+      else if (name === "sonar") tone(420, 0.24, "sine", 0.07, sfx, { freqTo: 1320, cut: 3200 });
+      else if (name === "shield") {
+        tone(660, 0.12, "sine", 0.07, sfx);
+        tone(990, 0.16, "triangle", 0.045, sfx);
+      } else if (name === "zone") {
+        tone(220, 0.2, "triangle", 0.05, sfx, { freqTo: 440 });
+        tone(330, 0.24, "sine", 0.035, sfx);
+      } else if (name === "die") {
+        noise(0.45, 0.24, 700);
+        tone(90, 0.5, "sine", 0.2, sfx, { freqTo: 28 });
+        tone(180, 0.35, "triangle", 0.06, sfx, { freqTo: 50 });
+      }
+    },
+  };
+}
+
+/* main.js */
+/** Input, loop, high scores, and crisp blit of the low-res buffer. */
+
+
+
+
+
+const canvas = document.getElementById("c");
+const muteBtn = document.getElementById("mute");
+const screen = canvas.getContext("2d");
+const buffer = document.createElement("canvas");
+buffer.width = W;
+buffer.height = H;
+const bctx = buffer.getContext("2d");
+
+const audio = createAudio();
+const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+
+const SCORE_KEY = "vesper-strait-scores-v1";
+
+function loadScores() {
+  try {
+    const raw = localStorage.getItem(SCORE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(arr)) return [];
+    return arr
+      .filter((row) => row && Number.isFinite(row.score))
+      .slice(0, 5);
+  } catch {
+    return [];
+  }
+}
+
+function commitScore(game) {
+  const entry = {
+    score: Math.floor(game.score),
+    meters: metersOf(game.dist),
+    id: `${Date.now()}-${Math.floor(Math.random() * 1e6)}`,
+  };
+  const all = loadScores();
+  all.push(entry);
+  all.sort((a, b) => b.score - a.score || b.meters - a.meters);
+  const top = all.slice(0, 5);
+  try {
+    localStorage.setItem(SCORE_KEY, JSON.stringify(top));
+  } catch {
+    /* storage blocked */
+  }
+  const rank = top.findIndex((row) => row.id === entry.id);
+  return { top, rank, entry };
+}
+
+let best = loadScores()[0]?.score || 0;
+let game = createGame((Date.now() ^ (Math.random() * 0x100000000)) >>> 0);
+game.mode = "attract";
+
+let view = { scale: 2, dpr: 1, ox: 0, oy: 0, cssW: W, cssH: H };
+const keys = { l: false, r: false };
+let dragId = null;
+let dragX = 0;
+let pendingDx = 0;
+let restartArmed = true;
+let fatal = null;
+
+function layout() {
+  const vv = window.visualViewport;
+  const cssW = vv?.width || window.innerWidth;
+  const cssH = vv?.height || window.innerHeight;
+  const fit = Math.min(cssW / W, cssH / H);
+  let scale = Math.floor(fit);
+  if (scale < 1 || scale < fit * 0.9) scale = fit;
+  const viewW = W * scale;
+  const viewH = H * scale;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.max(1, Math.round(cssW * dpr));
+  canvas.height = Math.max(1, Math.round(cssH * dpr));
+  canvas.style.width = cssW + "px";
+  canvas.style.height = cssH + "px";
+  view = { scale, dpr, ox: (cssW - viewW) / 2, oy: (cssH - viewH) / 2, cssW, cssH };
+  screen.imageSmoothingEnabled = false;
+}
+
+function syncMute() {
+  muteBtn.classList.toggle("is-muted", audio.muted);
+  muteBtn.setAttribute("aria-pressed", audio.muted ? "true" : "false");
+  muteBtn.setAttribute("aria-label", audio.muted ? "Unmute sound" : "Mute sound");
+}
+
+function syncChrome() {
+  const show = game.mode !== "play";
+  muteBtn.hidden = !show;
+  if (!show) return;
+  muteBtn.style.left = `${view.ox + view.scale * W - 54}px`;
+  muteBtn.style.top = `${view.oy + 12}px`;
+}
+
+function startRun() {
+  game = createGame((Date.now() ^ (Math.random() * 0x100000000)) >>> 0);
+  begin(game);
+  audio.setZone(0);
+  restartArmed = false;
+}
+
+function vibrate(pattern) {
+  try {
+    navigator.vibrate?.(pattern);
+  } catch {
+    /* unsupported */
+  }
+}
+
+function blit() {
+  screen.imageSmoothingEnabled = false;
+  screen.fillStyle = "#04070a";
+  screen.fillRect(0, 0, canvas.width, canvas.height);
+  let jx = 0;
+  let jy = 0;
+  if (game.mode === "play" && game.shake > 0.25 && !reduce) {
+    const mag = Math.min(3, Math.ceil(game.shake));
+    jx = (Math.floor(Math.random() * 3) - 1) * mag;
+    jy = (Math.floor(Math.random() * 3) - 1) * mag;
+  }
+  screen.drawImage(
+    buffer,
+    (view.ox + jx * view.scale) * view.dpr,
+    (view.oy + jy * view.scale) * view.dpr,
+    W * view.scale * view.dpr,
+    H * view.scale * view.dpr,
+  );
+}
+
+muteBtn.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  audio.unlock();
+  audio.toggle();
+  syncMute();
+});
+
+canvas.addEventListener("pointerdown", (e) => {
+  if (e.target !== canvas) return;
+  e.preventDefault();
+  audio.unlock();
+  if (game.mode === "attract") {
+    startRun();
+    dragId = e.pointerId;
+    dragX = e.clientX;
+    canvas.setPointerCapture?.(e.pointerId);
+    return;
+  }
+  if (game.mode === "dead") {
+    if (restartArmed) startRun();
+    dragId = e.pointerId;
+    dragX = e.clientX;
+    canvas.setPointerCapture?.(e.pointerId);
+    return;
+  }
+  if (dragId != null) return;
+  dragId = e.pointerId;
+  dragX = e.clientX;
+  canvas.setPointerCapture?.(e.pointerId);
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (e.pointerId !== dragId || game.mode !== "play") return;
+  const dx = (e.clientX - dragX) / view.scale;
+  pendingDx += dx;
+  dragX = e.clientX;
+});
+
+function endDrag(e) {
+  if (e.pointerId !== dragId) return;
+  dragId = null;
+  if (game.mode === "dead") restartArmed = true;
+}
+
+canvas.addEventListener("pointerup", endDrag);
+canvas.addEventListener("pointercancel", endDrag);
+
+window.addEventListener("keydown", (e) => {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(e.code)) e.preventDefault();
+  if (e.code === "ArrowLeft" || e.code === "KeyA") keys.l = true;
+  if (e.code === "ArrowRight" || e.code === "KeyD") keys.r = true;
+  if ((e.code === "Enter" || e.code === "Space") && game.mode !== "play") {
+    audio.unlock();
+    if (game.mode === "dead" && !restartArmed) return;
+    startRun();
+  }
+  if (e.code === "KeyM" && game.mode !== "play") {
+    audio.unlock();
+    audio.toggle();
+    syncMute();
+  }
+});
+
+window.addEventListener("keyup", (e) => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") keys.l = false;
+  if (e.code === "ArrowRight" || e.code === "KeyD") keys.r = false;
+});
+
+window.addEventListener("blur", () => {
+  keys.l = false;
+  keys.r = false;
+  dragId = null;
+});
+
+document.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+document.addEventListener("gesturestart", (e) => e.preventDefault());
+window.addEventListener("resize", layout);
+window.visualViewport?.addEventListener("resize", layout);
+window.visualViewport?.addEventListener("scroll", layout);
+
+let last = performance.now();
+function frame(now) {
+  try {
+    let dt = (now - last) / 1000;
+    last = now;
+    if (document.hidden) dt = 0;
+    else if (dt > 0.05) dt = 0.05;
+
+    let input;
+    if (game.mode === "attract") input = autopilot(game, dt || 1 / 60);
+    else {
+      const axis = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+      input = { dx: pendingDx, axis };
+      pendingDx = 0;
+    }
+    if (dt > 0 && !window.__vesperFreeze) step(game, dt, input);
+
+    if (game.mode === "play" || game.mode === "dead") {
+      for (const ev of game.events) {
+        audio.sfx(ev);
+        if (ev === "zone") audio.setZone(game.zone);
+        if (ev === "hit") vibrate(38);
+        if (ev === "die" && !game.board) {
+          game.board = commitScore(game);
+          best = Math.max(best, game.board.top[0]?.score || 0);
+          restartArmed = dragId == null;
+          vibrate([28, 36, 36, 36, 80]);
+        }
+      }
+    }
+    game.events.length = 0;
+
+    const th = render(bctx, game, { best, board: game.board, reduce });
+    blit();
+    syncChrome();
+  } catch (err) {
+    fatal = err;
+    console.error(err);
+    screen.fillStyle = "#14080c";
+    screen.fillRect(0, 0, canvas.width, canvas.height);
+    screen.fillStyle = "#ffd0cc";
+    screen.font = "16px sans-serif";
+    screen.fillText("Something broke. Reload to sail again.", 24, 48);
+    return;
+  }
+  if (!fatal) requestAnimationFrame(frame);
+}
+
+layout();
+syncMute();
+requestAnimationFrame(frame);
+
+window.__vesper = {
+  get game() {
+    return game;
+  },
+  step,
+  autopilot,
+  audio,
+};
+
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Legacy Limited — Sterling Foil Visualizer",
+  "description": "Interactive silver foil NFT and digital asset pack-rip visualizer crafted for Legacy Limited, featuring a real-time WebGL metallic glimmer shader and IP-free sculptural collectibles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

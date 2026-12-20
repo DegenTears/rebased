@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Character &amp; Unicode Inspector</title>
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="extras.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Character &amp; Unicode Inspector</h1>
+      <p>Search the catalog, or paste any character to inspect it immediately.</p>
+      <p class="header-nav"><a href="../../index.html">Back to Super Repo hub</a></p>
+    </header>
+
+    <div class="container">
+      <input
+        class="search-box"
+        id="search-box"
+        type="search"
+        placeholder="Search characters, names, or hex"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <p class="search-hint">Paste or type any Unicode character to inspect it, even if it is not in the catalog.</p>
+      <div class="category-bar" id="category-bar" aria-label="Character categories"></div>
+      <div class="grid-container" id="grid-container"></div>
+
+      <section class="inspector" aria-live="polite">
+        <h2>Inspector</h2>
+        <div class="inspector-details" id="inspector-details">
+          <div class="label">Character</div>
+          <div class="value" data-field="character">—</div>
+          <div class="label">Name/Category</div>
+          <div class="value" data-field="nameCategory">—</div>
+          <div class="label">Unicode Code Point</div>
+          <div class="value" data-field="codePoint">—</div>
+          <div class="label">Decimal</div>
+          <div class="value" data-field="decimal">—</div>
+          <div class="label">HTML Entity</div>
+          <div class="value" data-field="htmlEntity">—</div>
+          <div class="label">UTF-8 Hex Bytes</div>
+          <div class="value" data-field="utf8">—</div>
+          <div class="label">JS Escape</div>
+          <div class="value" data-field="jsEscape">—</div>
+          <div class="label">CSS Escape</div>
+          <div class="value" data-field="cssEscape">—</div>
+        </div>
+        <p class="copy-status" id="copy-status">Click any value to copy it.</p>
+      </section>
+    </div>
+
+    <script src="names.js"></script>
+    <script src="characters.js"></script>
+    <script src="unicode.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

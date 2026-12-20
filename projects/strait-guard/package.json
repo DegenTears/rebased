@@ -1,0 +1,9 @@
+{
+  "name": "vesper-strait",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8741",
+    "test": "node test/fairness.js"
+  }
+}

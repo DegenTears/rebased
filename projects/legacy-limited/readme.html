@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>legacy-limited README</title>
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../hub.css" />
+  </head>
+  <body>
+    <header>
+      <h1>legacy-limited</h1>
+      <p>Project notes from the Super Repo.</p>
+      <p class="header-nav"><a href="../../index.html">Back to Super Repo hub</a></p>
+    </header>
+    <main class="container">
+      <article class="panel readme">
+        <h1>legacy-limited</h1>
+<p>PowerShell runner for building and maintaining an audio library manifest.</p>
+<h2>Prerequisites</h2>
+<ul>
+<li>Windows PowerShell or PowerShell 7.</li>
+<li>Python available as <code>python</code> on <code>PATH</code>, or pass a different executable with <code>-PythonExe</code>.</li>
+<li>A <code>build_manifest.py</code> script. By default, the runner expects it at <code>&lt;LibraryRoot&gt;\build_manifest.py</code>; use <code>-ScriptPath</code> to override this.</li>
+<li>Audio files under <code>&lt;LibraryRoot&gt;\raw</code>.</li>
+</ul>
+<p>The Python builder is not included in this repository because its source was not provided. It must accept the source directory and <code>-o &lt;manifest path&gt;</code> arguments, and write JSON fields <code>total_files</code>, <code>unique_hashes</code>, and <code>schema_version</code> for the summary logged by the runner.</p>
+<h2>Run manually</h2>
+<pre><code>.\Invoke-AudioManifest.ps1 -LibraryRoot &quot;D:\AudioLibrary&quot;</code></pre>
+<p>Optional parameters:</p>
+<pre><code>.\Invoke-AudioManifest.ps1 `
+    -LibraryRoot &quot;D:\AudioLibrary&quot; `
+    -PythonExe &quot;C:\Python312\python.exe&quot; `
+    -ScriptPath &quot;D:\Tools\build_manifest.py&quot; `
+    -RetentionDays 30</code></pre>
+<p>The manifest is written to <code>&lt;LibraryRoot&gt;\_catalog\manifest.json</code>; timestamped logs are stored in <code>&lt;LibraryRoot&gt;\_catalog\logs</code>. Set <code>-RetentionDays 0</code> to disable log pruning.</p>
+<h2>Schedule daily at 02:00</h2>
+<p>Run in an elevated PowerShell session:</p>
+<pre><code>$action = New-ScheduledTaskAction `
+    -Execute &quot;powershell.exe&quot; `
+    -Argument &#x27;-NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;C:\AudioLibrary\Invoke-AudioManifest.ps1&quot; -LibraryRoot &quot;C:\AudioLibrary&quot;&#x27;
+
+$trigger = New-ScheduledTaskTrigger -Daily -At 02:00AM
+
+Register-ScheduledTask `
+    -TaskName &quot;AudioInventoryManifest&quot; `
+    -Action $action `
+    -Trigger $trigger `
+    -Description &quot;Build daily audio catalog manifest&quot;</code></pre>
+<h2>Review note</h2>
+<p>The runner currently treats a successful Python exit as success even when no manifest was produced. If an older <code>manifest.json</code> already exists, it can read and report that stale file as if it were the latest result. Consider making the builder write to a temporary output and promoting it only after successful validation, or adding explicit freshness validation.</p>
+      </article>
+    </main>
+  </body>
+</html>
